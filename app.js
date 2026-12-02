@@ -1,6 +1,6 @@
 /* Conta Fácil · motor do app: modelo, contas, Pix, cupons, sincronização e a tela da comanda.
    As outras telas ficam em telas.js; níveis e tampinhas, em jogo.js; moldura, abertura e guia, em casca.js. */
-const VERSAO = '1.14.9';
+const VERSAO = '1.14.10';
 const APP_URL = location.origin + location.pathname;
 
 /* ---------- utilidades ---------- */
@@ -68,7 +68,9 @@ const I = {
   next: '<svg class="i" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg>',
 };
 /* 1.13: linha de uma lista de marcar (no lugar dos chips lado a lado) */
-const ckRow = (attrs, nome, on, extra = '') => `<button type="button" class="ck-row ${extra}" ${attrs} aria-pressed="${!!on}"><span class="ck-box">${I.check}</span>${avatar(nome)}<span class="ck-nome">${esc(nome)}</span></button>`;
+// sem a bolinha com a inicial: as duas listas que usam esta linha ficam em janelas, onde ela já não aparecia
+// (.kf-dlg .avatar). Escondida só pelo CSS, ela surgia na cópia da janela que fecha, que não tem a classe kf-dlg.
+const ckRow = (attrs, nome, on, extra = '') => `<button type="button" class="ck-row ${extra}" ${attrs} aria-pressed="${!!on}"><span class="ck-box">${I.check}</span><span class="ck-nome">${esc(nome)}</span></button>`;
 
 /* ---------- divisão em centavos (sem erro de arredondamento) ---------- */
 function allocate(total, weights) {
@@ -427,6 +429,12 @@ function aplicarSync(R) {
 /* O Kit Fácil cuida do que é comum e não aparece no desenho: sincronização, avaliação, apoio, cópia de segurança,
    Ajustes, janelas e avisos. A abertura (onboarding) e o guia são os do próprio app (abertura em casca.js). */
 const NOVIDADES = [
+  { versao: '1.14.10', itens: [
+    'A janela de lançar fecha com as marcas no lugar, sem trocar de cara no caminho',
+    'Item novo: só ele pisca, e não mais cada pessoa ao mesmo tempo',
+    'Sorteio: o nome de quem saiu cresce sem tremer a letra',
+    'Arrastar um nome sobre outro no ritmo do resto do app',
+  ] },
   { versao: '1.14.9', itens: [
     'Na Início, o botão do centro não imprime o papel de novo: o campo do lugar pisca uma vez e fica à mão',
   ] },
@@ -2261,7 +2269,8 @@ const viewComanda = {
     // mini comanda que mudou de valor dá um pulo (só quando muda, nunca na primeira vez)
     if (totaisAnt.id !== d.id) totaisAnt = { id: d.id, v: {} };
     const pulou = {};
-    calc.units.forEach(u => { const a = totaisAnt.v[u.id]; if (a !== undefined && a !== u.total) pulou[u.id] = true; });
+    // item novo: só ele pisca (antes, ele e cada pessoa cujo valor mudou piscavam ao mesmo tempo)
+    calc.units.forEach(u => { const a = totaisAnt.v[u.id]; if (a !== undefined && a !== u.total && !itemNovo) pulou[u.id] = true; });
     totaisAnt.v = Object.fromEntries(calc.units.map(u => [u.id, u.total]));
     const ordenados = [...d.items].sort((x, y) => (x.o || 0) - (y.o || 0)); // o novo entra no fim da fila, onde fica o botão
     const itemsHTML = d.items.length ? ordenados.map(it => it.lk ? itemFechadoHTML(it, d) : itemPendenteHTML(it, d)).join('') : KitFacil.ui.vazio({ titulo: 'Nenhum item lançado' });
@@ -2569,7 +2578,7 @@ function dragEnd(drop) {
   else if (!t && casa) g.style.transform = `translate(${casa.left}px, ${casa.top}px)`;
   let feito = false; const fim = () => { if (feito) return; feito = true; g.remove(); aplicar(); };
   g.addEventListener('transitionend', e => { if (e.propertyName === 'transform' || e.propertyName === 'opacity') fim(); });
-  setTimeout(fim, 320);
+  setTimeout(fim, 360);
 }
 document.addEventListener('touchmove', e => {
   const t = e.touches[0]; if (!t) return;

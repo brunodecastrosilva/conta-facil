@@ -3,6 +3,16 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.14.10 · 2026-12-02
+
+O resto da auditoria das animações (CF-1), a pedido do Bruno ("corrija tudo da forma mais prudente").
+
+- **A janela que fecha não troca mais de cara.** Ao tocar "Lançar", a cópia que desce tinha as caixas vazias, "Compartilhado" sem realce e bolinhas com as iniciais que a janela não tinha. Causas: a cópia do Kit apagava o estado das marcas (corrigido no Kit 0.9.2, item 12 da fila do Kit) e três regras do app valiam só para `.kf-dlg`, a classe que a cópia não tem. As bolinhas saíram da lista de quem dividiu, onde nunca apareciam.
+- **Item novo:** só o item pisca. Antes ele e cada pessoa cujo valor mudou piscavam juntos (com 7 pessoas, 8 faixas amarelas ao mesmo tempo). Mudar o valor de alguém por outro caminho ainda pisca a pessoa.
+- **Sorteio:** o nome de quem saiu cresce por escala. Antes o tamanho da letra e o espaço em volta passavam do ponto e voltavam, e a letra era refeita a cada quadro.
+- **Arrastar um nome sobre outro:** levanta em 220 ms e pousa em 280 ms, como diz o Anexo V (antes 180, 240 e 260 ms).
+- Ficam para a revisão uma a uma (Painel, D26): a impressora, o corte de fechar e reabrir, a abertura, a festa, a barra de pontos, a tampinha que cai e o sorteio. São momentos de marca (Anexo IX, Art. 72, § 4º), e a duração de cada um é gosto do Bruno.
+
 ## 1.14.9 · 2026-12-02
 
 - **Botão do centro na Início:** com a comanda nova já na tela, ele imprimia o papel de novo. O campo "Nome do lugar" sumia logo depois do toque e só voltava depois de cerca de 1 s (a animação toda durava 2,6 s). Agora o papel fica parado, a tela sobe e o campo pisca uma vez, como o item novo (decisão do Bruno). A impressão continua ao abrir o app, na apresentação e na festa.

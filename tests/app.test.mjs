@@ -1352,3 +1352,25 @@ test('1.14.8: animações conferidas (CF-1): destaque que não volta, pulso que 
   assert.deepEqual(await p.evaluate(() => [document.querySelector('#view .imp-papel').getAnimations().length, document.querySelector('#ini-local').getAnimations().length]), [0, 1], 'sem reimpressão; o campo pisca');
   semErros(a); await a.fechar();
 });
+
+test('1.14.10: a janela que fecha guarda as marcas (Kit 0.9.2); item novo pisca sozinho; arrastar no relógio do Anexo V', async () => {
+  const a = await aparelho(amb); const p = a.page;
+  await p.locator('#view .imp').waitFor();
+  await p.evaluate(() => { const d = blankDraft(); d.place = 'Cantina A'; d.people = ['Ana', 'Bruno', 'Carla'].map(newPerson); d.items = []; d.active = true; draft = d; tab = 'comanda'; saveDraft(); render(); });
+  await p.waitForTimeout(700);
+  await p.click('#it-novo'); await p.waitForTimeout(800);
+  await p.fill('#pr-nome', 'Pizza'); await p.locator('#pr-preco').pressSequentially('4500');
+  const antes = await p.evaluate(() => [...document.querySelectorAll('.kf-dlg [aria-pressed="true"]')].length);
+  await p.evaluate(() => { window.__dvPula = 0; document.addEventListener('animationstart', e => { if (e.animationName === 'dvPula') window.__dvPula++; }); });
+  await p.click('#lc-ok');
+  // a cópia que desce tem as mesmas marcas da janela de verdade
+  assert.equal(await p.evaluate(() => [...document.querySelectorAll('#kf-saidas [aria-pressed="true"]')].length), antes, 'a cópia mantém o que estava marcado');
+  await p.waitForTimeout(1500);
+  assert.equal(await p.evaluate(() => window.__dvPula), 0, 'ao lançar, só o item novo pisca');
+  // depois, mudar o valor de alguém ainda pisca a pessoa
+  await p.evaluate(() => { draft.items[0].price = 6000; commit({ anchor: false }); });
+  assert.equal(await p.locator('#view .dv-lin.pula').count(), 3);
+  const css = await readFile(RAIZ + '/comanda.css', 'utf8');
+  for (const m of css.matchAll(/\.drag-cupom\.pousa-(?:casa|alvo)\{transition:transform \.(\d+)s/g)) assert.equal(m[1], '28', 'pousa em 280 ms');
+  semErros(a); await a.fechar();
+});
