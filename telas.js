@@ -90,8 +90,16 @@ function novaComandaSheet() {
       $('#nc-form', s).addEventListener('submit', e => { e.preventDefault(); abrir(inp.value); });
     } });
 }
+// abrir comanda: na Início, o próprio papel da impressora já pede o lugar; a janela só aparece nas outras telas.
+// O campo não ganha foco sozinho (o teclado só abre com o toque da pessoa): a tela sobe e a impressora imprime o papel de novo
+function abrirComandaNova() {
+  const papel = tab === 'inicio' && !draft.active ? $('#view .imp-papel') : null;
+  if (!papel) { novaComandaSheet(); return; }
+  closeSheet(true); window.scrollTo({ top: 0, behavior: semMovimento() ? 'auto' : 'smooth' });
+  if (!semMovimento()) { papel.classList.remove('sai'); void papel.offsetWidth; papel.classList.add('sai'); }
+}
 /* ---------- Início ---------- */
-let heroVisto = false;
+let heroVisto = false, iniTurma = '';
 const viewInicio = {
   html() {
     const d = draft, U = usage(), lugares = recentPlaces(U).slice(0, 3), s = jogoEstado();
@@ -112,7 +120,8 @@ const viewInicio = {
         <h1 class="ip-t"><label for="ini-local">Onde vai ser hoje?</label></h1>
         <form id="ini-form" class="pilha" autocomplete="off"><input id="ini-local" type="text" autocapitalize="words" autocomplete="off" placeholder="Nome do lugar" maxlength="80" data-keep>
           <button type="submit" class="btn ambar bloco">Abrir comanda</button></form>
-        ${lugares.length ? `<div class="chips ip-chips" role="group" aria-label="Voltar a um lugar">${lugares.map(l => `<button type="button" class="chip" data-ini-lugar="${esc(l.name)}">${I.pino}${esc(l.name)}</button>`).join('')}</div>` : ''}`;
+        ${lugares.length ? `<div class="chips ip-chips" role="group" aria-label="Voltar a um lugar">${lugares.map(l => `<button type="button" class="chip" data-ini-lugar="${esc(l.name)}">${I.pino}${esc(l.name)}</button>`).join('')}</div>` : ''}
+        ${(catalog.groups || []).length ? `<div class="chips ip-chips" role="group" aria-label="Já pôr uma turma na mesa">${[...catalog.groups].sort(ordemNome).map(g => `<button type="button" class="chip" data-ini-turma="${esc(g.id)}" aria-pressed="${iniTurma === g.id}">${I.users}${esc(g.name)} · ${g.members.length}</button>`).join('')}</div>` : ''}`;
     }
     const proxima = jogoLigado() ? TAMPINHAS.find(t => !s.ganhas.includes(t.id)) : null;
     // este mês
@@ -139,8 +148,10 @@ const viewInicio = {
     $('#ini-continuar', v)?.addEventListener('click', () => irPara('comanda'));
     const inp = $('#ini-local', v);
     if (inp) attachSuggest(inp, () => recentPlaces().map(p => ({ label: p.name, right: plural(p.n, 'vez', 'vezes'), dim: true })));
-    $('#ini-form', v)?.addEventListener('submit', e => { e.preventDefault(); const nome = inp.value.trim().replace(/\s+/g, ' '); if (!nome) { KitFacil.avisar('Digite o nome do local ou escolha um da lista.'); apontar(inp); return; } newBillAt(nome); });
-    $$('[data-ini-lugar]', v).forEach(b => b.addEventListener('click', () => newBillAt(b.dataset.iniLugar)));
+    const turmaIni = () => { const g = (catalog.groups || []).find(x => x.id === iniTurma); iniTurma = ''; return g ? g.members : null; };
+    $('#ini-form', v)?.addEventListener('submit', e => { e.preventDefault(); const nome = inp.value.trim().replace(/\s+/g, ' '); if (!nome) { KitFacil.avisar('Digite o nome do local ou escolha um da lista.'); apontar(inp); return; } newBillAt(nome, turmaIni()); });
+    $$('[data-ini-lugar]', v).forEach(b => b.addEventListener('click', () => newBillAt(b.dataset.iniLugar, turmaIni())));
+    $$('[data-ini-turma]', v).forEach(b => b.addEventListener('click', () => { iniTurma = iniTurma === b.dataset.iniTurma ? '' : b.dataset.iniTurma; $$('[data-ini-turma]', v).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.iniTurma === iniTurma))); }));
     $('#ini-nivel', v)?.addEventListener('click', () => irPara('tampinhas'));
     $('#ini-hist', v)?.addEventListener('click', () => irPara('historico'));
     $$('[data-bill]', v).forEach(b => b.addEventListener('click', () => openBill(b.dataset.bill)));
@@ -158,8 +169,11 @@ function tiraHTML(b, i = 0) {
 
 /* ---------- Histórico ---------- */
 let histPod = { lugares: false, gente: false, pedidos: false };
+// de quem são os gastos mostrados: só muda a tela; quem você é fica em "Você nas comandas" (null = você)
+let histQuem = null;
 function retrospectivaHTML() {
-  const meName = catalog.me || '', useMine = !!meName, eu = esc(primeiroNome(meName));
+  const meName = histQuem === null ? (catalog.me || '') : histQuem, useMine = !!meName, eu = esc(primeiroNome(meName));
+  const ehEu = useMine && norm(meName) === norm(catalog.me || '');
   const rows = bills.map(b => { const c = calcBill(b); return { b, c, mine: meuTotal(b, c) }; });
   const mineRows = rows.filter(r => r.mine !== null), base = useMine ? mineRows : rows;
   const val = r => useMine ? (r.mine || 0) : r.c.total;
@@ -174,16 +188,16 @@ function retrospectivaHTML() {
   const podio = (id, titulo, lista, valor, fmt) => {
     const L = lista.sort((a, b) => valor(b) - valor(a)).slice(0, 5); if (!L.length) return '';
     const mx = Math.max(...L.map(valor), 1), aberto = histPod[id], ver = aberto ? L : L.slice(0, 3);
-    return `<div class="podio" data-kf-morf="podio-${id}"><h3>${titulo}</h3><ol>${ver.map((x, i) => `<li><span class="podio-n">${i + 1}</span><span class="podio-tx"><b>${esc(x.name)}</b><small>${fmt(x)}</small><span class="podio-barra"><i style="width:${Math.max(6, Math.round(valor(x) / mx * 100))}%"></i></span></span></li>`).join('')}</ol>
+    return `<div class="podio" data-kf-morf="podio-${id}"><h3>${titulo}</h3><ol>${ver.map((x, i) => { const pos = L.findIndex(y => valor(y) === valor(x)) + 1; return `<li class="${pos === 1 ? 'pod-1' : ''}"><span class="podio-n">${pos}</span><span class="podio-tx"><b>${esc(x.name)}</b><small>${fmt(x)}</small><span class="podio-barra"><i style="width:${Math.max(6, Math.round(valor(x) / mx * 100))}%"></i></span></span></li>`; }).join('')}</ol>
       ${L.length > 3 ? `<button type="button" class="btn link small" data-podio="${id}" aria-expanded="${aberto}">${aberto ? 'Mostrar menos' : 'Mostrar os 5'}</button>` : ''}</div>`;
   };
   return `<section class="card retro" aria-labelledby="retro-t"><h2 class="so-leitor" id="retro-t">Resumo dos gastos</h2>
-    <div class="retro-cab"><div><p class="retro-rot">${useMine ? 'Gasto de ' + eu : 'Gasto total'}</p><p class="retro-num">${BRL(total)}</p><p class="hint">${plural(base.length, 'comanda', 'comandas')}, ${BRL(media)} em média</p></div>
+    <div class="retro-cab"><div><p class="retro-rot">${ehEu ? 'Seu gasto' : useMine ? 'Gasto de ' + eu : 'Gasto total'}</p><p class="retro-num">${BRL(total)}</p><p class="hint">${plural(base.length, 'comanda', 'comandas')}, ${BRL(media)} em média</p></div>
       <div class="field retro-quem"><label for="me-select">Mostrar gastos de</label><select id="me-select"><option value="">Todas as pessoas</option>${[...catalog.people].sort(ordemNome).map(p => `<option value="${esc(p.name)}" ${norm(p.name) === norm(meName) ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div></div>
     <div class="graf" role="img" aria-label="Gasto por mês nos últimos 6 meses: ${months.map(m => `${m.label} ${BRL(m.v)}`).join(', ')}">${months.map((m, i) => `<div class="graf-col ${i === 5 ? 'atual' : ''}"><span class="graf-v">${m.v ? BRL(m.v).replace(/,\d\d$/, '').replace('R$', '').trim() : ''}</span><i style="height:${m.v ? Math.max(4, Math.round(m.v / max * 100)) : 2}%"></i><span class="graf-m">${m.label}</span></div>`).join('')}</div>
     <div class="podios">
-      ${podio('lugares', 'Onde você mais vai', Object.values(places), x => x.n, x => `${plural(x.n, 'vez', 'vezes')}, ${BRL(x.v)}`)}
-      ${podio('gente', useMine ? 'Com quem ' + eu + ' mais sai' : 'Quem mais aparece', Object.values(friends), x => x.n, x => plural(x.n, 'comanda', 'comandas'))}
+      ${podio('lugares', ehEu ? 'Onde você mais vai' : useMine ? `Onde ${eu} mais vai` : 'Lugares mais visitados', Object.values(places), x => x.n, x => `${plural(x.n, 'vez', 'vezes')}, ${BRL(x.v)}`)}
+      ${podio('gente', ehEu ? 'Com quem você mais sai' : useMine ? 'Com quem ' + eu + ' mais sai' : 'Quem mais aparece', Object.values(friends), x => x.n, x => plural(x.n, 'comanda', 'comandas'))}
       ${podio('pedidos', 'O que mais sai', Object.values(prods), x => x.q, x => plural(x.q, 'unidade', 'unidades'))}
     </div></section>`;
 }
@@ -200,7 +214,7 @@ const viewHistorico = {
   bind(v) {
     $('#hi-nova', v)?.addEventListener('click', novaComandaSheet);
     $$('[data-bill]', v).forEach(b => b.addEventListener('click', () => openBill(b.dataset.bill)));
-    $('#me-select', v)?.addEventListener('change', e => { catalog.me = e.target.value; store.saveCatalog(); render({ anchor: false }); });
+    $('#me-select', v)?.addEventListener('change', e => { histQuem = e.target.value; render({ anchor: false }); });
     $$('[data-podio]', v).forEach(b => b.addEventListener('click', () => { histPod[b.dataset.podio] = !histPod[b.dataset.podio]; render(); }));
   },
 };

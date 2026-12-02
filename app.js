@@ -1,6 +1,6 @@
 /* Conta Fácil · motor do app: modelo, contas, Pix, cupons, sincronização e a tela da comanda.
    As outras telas ficam em telas.js; níveis e tampinhas, em jogo.js; moldura, abertura e guia, em casca.js. */
-const VERSAO = '1.13.0';
+const VERSAO = '1.14.0';
 const APP_URL = location.origin + location.pathname;
 
 /* ---------- utilidades ---------- */
@@ -427,6 +427,11 @@ function aplicarSync(R) {
 /* O Kit Fácil cuida do que é comum e não aparece no desenho: sincronização, avaliação, apoio, cópia de segurança,
    Ajustes, janelas e avisos. A abertura (onboarding) e o guia são os do próprio app (abertura em casca.js). */
 const NOVIDADES = [
+  { versao: '1.14.0', itens: [
+    'Quem está na mesa: você e quem você já cadastrou entram com um toque',
+    'No Histórico, ver os gastos de outra pessoa não troca mais quem é você no app',
+    'Canhoto aberto: "Marcar como pago" fica no mesmo lugar, e Excluir comanda ficou em contorno vermelho',
+  ] },
   { versao: '1.13.0', itens: [
     'A comanda ao vivo saiu do app: a comanda fica só neste aparelho, e o cupom de cada pessoa continua indo em PDF e Pix',
     'Mais segurança: o que vem da cópia de segurança e da sincronização é conferido antes de entrar no app',
@@ -1274,7 +1279,7 @@ function divisaoLigar(s, d, getIt, setQty, ini) {
   const pronto = () => modo === 'units' ? falta() === 0 : marcados.size > 0;
   const resumo = () => {
     const it = getIt(), total = (it.price || 0) * it.qty;
-    if (modo === 'units') { const f = falta(); return f === 0 ? `${it.qty} de ${it.qty} ${it.qty === 1 ? 'distribuída' : 'distribuídas'}.` : f < 0 ? 'Há mais unidades distribuídas que a quantidade.' : `Faltam ${plural(f, 'unidade', 'unidades')} (${soma()} de ${it.qty}).`; }
+    if (modo === 'units') { const f = falta(); return f === 0 ? `${it.qty} de ${it.qty} ${it.qty === 1 ? 'distribuída' : 'distribuídas'}.` : f < 0 ? 'Há mais unidades distribuídas que a quantidade.' : `${f === 1 ? 'Falta' : 'Faltam'} ${f} de ${plural(it.qty, 'unidade', 'unidades')}.`; }
     const n = marcados.size;
     if (!n) return 'Marque quem dividiu.';
     if (n === 1) return `Só ${esc(d.people.find(p => marcados.has(p.id)).name)} marcado: vira consumo individual.`;
@@ -1372,10 +1377,10 @@ function itemPendenteHTML(it, d) {
   if (it.mode === 'units') {
     corpo = d.people.map(p => { const u = it.a[p.id] || 0; return `<div class="ip-lin ${u ? 'on' : ''}"><span class="ip-nome">${esc(p.name)}</span><span class="ip-n">${u}</span>
       <span class="unit-btns"><button type="button" class="minus" data-unit="${p.id}" data-dir="-1" ${u ? '' : 'disabled'} aria-label="−1: uma unidade a menos para ${esc(p.name)}">−1</button><button type="button" class="plus" data-unit="${p.id}" data-dir="1" ${left > 0 ? '' : 'disabled'} aria-label="+1: uma unidade a mais para ${esc(p.name)}">+1</button></span></div>`; }).join('')
-      + `<p class="ip-status ${left === 0 ? 'ok' : ''}">${left === 0 ? `${it.qty} de ${it.qty} distribuídas` : left > 0 ? `Faltam ${plural(left, 'unidade', 'unidades')} · ${units} de ${it.qty}` : `${plural(-left, 'unidade', 'unidades')} a mais`}</p>`;
+      + `<p class="ip-status ${left === 0 ? 'ok' : ''}">${left === 0 ? `${it.qty} de ${it.qty} distribuídas` : left > 0 ? `${left === 1 ? 'Falta' : 'Faltam'} ${left} de ${plural(it.qty, 'unidade', 'unidades')}` : `${plural(-left, 'unidade', 'unidades')} a mais`}</p>`;
   } else {
     const todos = n === ids.length && n > 0;
-    corpo = d.people.map(p => { const on = (it.a[p.id] || 0) > 0; return `<button type="button" class="ip-lin ip-ck ${on ? 'on' : ''}" data-toggle="${p.id}" aria-pressed="${on}"><span class="ip-box" aria-hidden="true">${on ? '✓' : ''}</span><span class="ip-nome">${esc(p.name)}</span><span class="ip-v">${on ? val(p.id) : ''}</span></button>`; }).join('')
+    corpo = d.people.map(p => { const on = (it.a[p.id] || 0) > 0; return `<button type="button" class="ip-lin ip-ck ${on ? 'on' : ''}" data-toggle="${p.id}" aria-pressed="${on}"><span class="ip-box" aria-hidden="true">${on ? I.check : ''}</span><span class="ip-nome">${esc(p.name)}</span><span class="ip-v">${on ? val(p.id) : ''}</span></button>`; }).join('')
       + (ids.length > 1 ? `<button type="button" class="it-novo ip-todos" data-all="${todos ? 'none' : 'all'}"><span class="it-q">${todos ? '−' : '+'}</span><span>${todos ? 'Desmarcar todos' : 'Marcar todos'}</span><span></span></button>` : '')
       + `<div class="ip-lin ip-qtd"><span class="ip-nome">Quantidade</span><span class="ip-n">${it.qty}</span><span class="unit-btns"><button type="button" class="minus" data-q="-1" ${it.qty > 1 ? '' : 'disabled'} aria-label="−1: uma unidade a menos">−1</button><button type="button" class="plus" data-q="1" aria-label="+1: uma unidade a mais">+1</button></span></div>`
       + `<p class="ip-status ${n ? 'ok' : ''}">${n ? `÷ ${n === ids.length ? 'todos' : n} · ${brl(Math.round((it.qty - Math.min(it.fq || 0, it.qty)) * it.price / n))} cada` : 'Marque quem consumiu'}</p>`;
@@ -1484,13 +1489,20 @@ function addPessoa(name) {
 function pessoaNovaSheet() {
   const d = draft, Uu = usage();
   const naMesa = () => d.people.length ? `Na mesa: ${esc(d.people.map(p => p.name).join(', '))}` : 'Ninguém na mesa ainda.';
+  // quem você já cadastrou entra com um toque, você primeiro e depois quem mais sai com você
+  const conhecidos = () => d.isExample ? '' : catalog.people.filter(p => !d.people.some(x => norm(x.name) === norm(p.name)))
+    .sort((a, b) => (norm(b.name) === norm(catalog.me)) - (norm(a.name) === norm(catalog.me)) || (Uu.people[norm(b.name)] || 0) - (Uu.people[norm(a.name)] || 0) || (b.last || 0) - (a.last || 0))
+    .slice(0, 8).map(p => `<button type="button" class="chip" data-pn-pessoa="${esc(p.name)}">${I.plus}${esc(p.name)}${norm(p.name) === norm(catalog.me) ? ' (você)' : ''}</button>`).join('');
   const turmas = !d.isExample && (catalog.groups || []).length ? `<div class="field field-sel"><label for="pn-turma">Pôr uma turma na mesa</label><select id="pn-turma"><option value="">Escolher turma</option>${[...catalog.groups].sort(ordemNome).map(g => { const falta = g.members.filter(n => !d.people.some(p => norm(p.name) === norm(n))).length; return `<option value="${esc(g.id)}" ${falta ? '' : 'disabled'}>${esc(g.name)} · ${falta ? plural(falta, 'pessoa', 'pessoas') + ' a pôr' : 'todos já na mesa'}</option>`; }).join('')}</select></div>` : '';
   openSheet({ title: 'Quem está na mesa?', body: `<form id="pn-form" style="display:flex;flex-direction:column;gap:12px" autocomplete="off">
       <div class="row kf-linha"><div class="field grow"><label for="pn-nome">Nome</label><input id="pn-nome" type="text" autocapitalize="words" autocomplete="off" enterkeyhint="next"></div><button class="btn" type="submit" id="pn-add">${I.plus}Adicionar</button></div>
+      <div class="chips" id="pn-conhecidos" role="group" aria-label="Pôr na mesa com um toque">${conhecidos()}</div>
       ${turmas}<p class="hint" id="pn-mesa" role="status" style="margin:0">${naMesa()}</p></form>`,
     onMount: s => {
       const inp = $('#pn-nome', s);
-      const depois = () => { inp.value = ''; $('#pn-mesa', s).innerHTML = naMesa(); };
+      const ligarConhecidos = () => { const box = $('#pn-conhecidos', s); box.innerHTML = conhecidos(); box.hidden = !box.innerHTML; $$('[data-pn-pessoa]', box).forEach(b => b.addEventListener('click', () => { if (addPessoa(b.dataset.pnPessoa)) depois(); })); };
+      const depois = () => { inp.value = ''; $('#pn-mesa', s).innerHTML = naMesa(); ligarConhecidos(); };
+      ligarConhecidos();
       attachSuggest(inp, () => catalog.people.filter(p => !d.people.some(x => norm(x.name) === norm(p.name)))
         .sort((a, b) => (Uu.people[norm(b.name)] || 0) - (Uu.people[norm(a.name)] || 0) || (b.last || 0) - (a.last || 0)).map(p => ({ label: p.name })), x => { if (addPessoa(x.label)) depois(); });
       $('#pn-form', s).addEventListener('submit', e => { e.preventDefault(); if (addPessoa(inp.value)) depois(); });
@@ -1648,12 +1660,12 @@ function alternarPago(u, modo) {
   KitFacil.avisar(`${u.name}: pago ${BRL(p.falta)}.${abertos ? ' Ainda há itens sem divisão: a conta pode mudar.' : ''}`, desfazer);
 }
 // botões de pagamento de um canhoto, conforme a situação (só existem com a comanda fechada)
-function botoesPagoHTML(u, p) {
+function botoesPagoHTML(u, p, { semAcerto = false } = {}) {
   const b = (modo, cls, txt) => `<button type="button" class="btn small ${cls}" data-can-pago="${modo}">${txt}</button>`;
-  if (p.estado === 'aberto') return b('marcar', 'pa-pago cf-pri', `${I.ok}Marcar como pago`);
+  if (p.estado === 'aberto') return semAcerto ? '' : b('marcar', 'pa-pago cf-pri', `${I.ok}Marcar como pago`);
   if (p.estado === 'pago') return b('desmarcar', 'ghost', `${I.x}Desmarcar pago`);
   const acerto = p.estado === 'troco' ? `${I.ok}Devolvi ${BRL(p.troco)}` : p.estado === 'parte' ? `${I.ok}Recebi o resto: ${BRL(p.falta)}` : `${I.ok}Recebi ${BRL(p.falta)}`;
-  return `<p class="pa-dif" role="status">${p.estado === 'parte' ? `Parte deste cupom já foi paga (${BRL(p.pago)}). Falta ${BRL(p.falta)}.` : esc(fraseDiferenca(u, p))}</p><div class="pa-acoes pa-acoes-2">${b('acertar', 'pa-pago', acerto)}${b('desmarcar', 'ghost', `${I.x}Desmarcar pago`)}</div>`;
+  return `<p class="pa-dif" role="status">${p.estado === 'parte' ? `Parte deste cupom já foi paga (${BRL(p.pago)}). Falta ${BRL(p.falta)}.` : esc(fraseDiferenca(u, p))}</p><div class="pa-acoes pa-acoes-2">${semAcerto ? '' : b('acertar', 'pa-pago', acerto)}${b('desmarcar', 'ghost', `${I.x}Desmarcar pago`)}</div>`;
 }
 // Abrir uma linha da comanda (pessoa ou pedido) fecha as irmãs. O título tocado fica parado na tela enquanto as outras
 // encolhem acima dele; no fim, se o que abriu não coube, a tela desce só o necessário, sem esconder o título.
@@ -2065,24 +2077,29 @@ function canhotoExtras(d, u, c) {
   const foi = pg.estado !== 'aberto' && pg.estado !== 'parte' ? `<label class="pa-lin cf-saiu"><span class="pa-tx"><span>Já saiu da mesa</span></span><span class="kf-chave"><input type="checkbox" data-can-saiu="${u.id}" ${cupomSaiu(d, u) ? 'checked' : ''} aria-label="${esc(u.name)} já saiu da mesa"><span class="kf-chave-trilho"></span></span></label>` : '';
   return valor + outro + foi;
 }
+// o lápis anda junto da última palavra do nome: sem isso, quando o total cresce, ele cai sozinho numa linha
+function nomeComLapis(txt, attr = '') {
+  const t = String(txt), k = t.lastIndexOf(' ');
+  return `${esc(t.slice(0, k + 1))}<span class="cu-fim">${esc(t.slice(k + 1))}\u00a0<span class="cu-ico"${attr}>${I.edit}</span></span>`;
+}
 function canhotoHTML(d, u, i, c) {
   const pg = contaPaga(d, u, c), ab = canAberto === u.id, brl = v => BRL(v).replace('R$', '').trim();
   const obs = [u.members.length > 1 ? 'cupom compartilhado' : '', cupomSaiu(d, u) ? 'saiu da mesa' : '',
     pg.estado === 'falta' ? `pagou ${brl(pg.pago)} · falta ${brl(pg.falta)}` : pg.estado === 'troco' ? `pagou ${brl(pg.pago)} · devolver ${brl(pg.troco)}` : pg.estado === 'parte' ? `pago em parte · falta ${brl(pg.falta)}` : ''].filter(Boolean).join(' · ');
   const seta = `<button type="button" class="ic-btn cf-seta" data-can-abre="${u.id}" aria-expanded="${ab}" aria-label="${ab ? 'Fechar' : 'Abrir'} o canhoto de ${esc(u.name)}">${I.next}</button>`;
   const selo = pg.estado === 'pago' ? '<span class="cf-pago">PAGO</span>' : '';
-  // fechado: a ação do momento, num toque; aberto: o cupom, as opções e, por último, a ação
+  // a ação do momento fica no mesmo lugar, com o canhoto aberto ou fechado; aberto, ele mostra embaixo o cupom e as opções
   const rapido = pg.estado === 'aberto' ? `<button type="button" class="btn small" data-can-pago="marcar">${I.ok}Marcar como pago</button>`
     : pg.estado === 'pago' ? selo : `<button type="button" class="btn small" data-can-pago="acertar">${I.ok}${pg.estado === 'troco' ? 'Devolvi ' + BRL(pg.troco) : 'Recebi ' + BRL(pg.falta)}</button>`;
   const pix = pixReceber(d, u, c);
   const dentro = ab ? `<div class="cf-dentro" data-kf-exp="can-${u.id}">
       <div class="cf-acoes"><button type="button" class="btn small ghost" data-can-cupom>${I.file}Ver cupom</button>${pix ? `<button type="button" class="btn small ghost" data-can-pix>${I.qr}Receber com Pix</button>` : ''}</div>
-      ${canhotoExtras(d, u, c)}<div class="cf-pg">${botoesPagoHTML(u, pg)}</div></div>` : '';
+      ${canhotoExtras(d, u, c)}${(() => { const pgH = botoesPagoHTML(u, pg, { semAcerto: true }); return pgH ? `<div class="cf-pg">${pgH}</div>` : ''; })()}</div>` : '';
   return `<article class="cf-papel cf-can ${pg.estado}" data-can="${u.id}" aria-label="Canhoto de ${esc(u.name)}: ${BRL(pg.devido)}${pg.estado === 'pago' ? ', pago' : ''}">
     <span class="cf-sombra" aria-hidden="true"></span>
     <div class="cf-toco" aria-hidden="true"><span class="cf-num">${String(i + 1).padStart(2, '0')}</span><span class="cf-picote"></span></div>
     <div class="cf-corpo"><div class="cf-topo"><span class="cf-nome">${esc(u.name)}</span><span class="cf-valor"><span class="cf-rs">R$\u00a0</span><span class="cf-vn">${brl(pg.devido)}</span></span></div>${obs ? `<div class="cf-obs">${esc(obs)}</div>` : ''}
-      <div class="cf-rapido">${ab ? selo : rapido}${seta}</div>${dentro}</div></article>`;
+      <div class="cf-rapido">${rapido}${seta}</div>${dentro}</div></article>`;
 }
 function fechadaHTML(d, c) {
   const falta = faltaReceber(d, c), troco = trocoDevolver(d, c), rec = recebidoDe(d, c), f = c.total > 0 ? Math.max(0, Math.min(1, rec / c.total)) : 0;
@@ -2094,7 +2111,7 @@ function fechadaHTML(d, c) {
     <div class="cf" id="cf">
       <article class="cmd-una cf-cabeca" aria-label="Comanda fechada">
         <header class="cu-cab">
-          <div class="cu-local"><span class="cu-nome ${d.place ? '' : 'vazio'}">${esc(d.place || 'Comanda')}\u00a0<span class="cu-ico" aria-hidden="true">${I.edit}</span></span>
+          <div class="cu-local"><span class="cu-nome ${d.place ? '' : 'vazio'}">${nomeComLapis(d.place || 'Comanda', ' aria-hidden="true"')}</span>
             <span class="cu-quando">${fmtDateTime(d.createdAt)}</span></div>
           <div class="cu-conta"><span class="cu-total">${BRL(c.total)}</span><span class="cu-ico" aria-hidden="true">${I.next}</span></div>
         </header>
@@ -2200,7 +2217,7 @@ const viewComanda = {
     <article class="cmd-una" aria-label="Comanda">
       <header class="cu-cab">
         <button type="button" class="cu-local" id="cmd-local">
-          <span class="cu-nome ${d.place ? '' : 'vazio'}">${esc(d.place || 'Toque para dar nome')}\u00a0<span class="cu-ico">${I.edit}</span></span>
+          <span class="cu-nome ${d.place ? '' : 'vazio'}">${nomeComLapis(d.place || 'Toque para dar nome')}</span>
           <span class="cu-quando">${fmtDateTime(d.createdAt)}</span><span class="so-leitor">. ${d.place ? 'Mudar o nome do local' : 'Dar nome ao local'}</span></button>
         <button type="button" class="cu-conta" id="cmd-conta" aria-label="Total: ${BRL(calc.total)}. ${esc(aj.join(', ') || 'Sem serviço')}. Abrir a conta da mesa: ajustes e fechar a comanda">
           <span class="cu-total">${BRL(calc.total)}</span><span class="cu-ico">${I.next}</span></button>

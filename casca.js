@@ -4,7 +4,7 @@
 const TELAS = { inicio: viewInicio, comanda: viewComanda, historico: viewHistorico, tampinhas: viewTampinhas, cadastros: viewCadastros, mais: viewMais };
 const TITULOS = { inicio: 'Início', comanda: 'Comanda', historico: 'Histórico', tampinhas: 'Tampinhas', cadastros: 'Cadastros', mais: 'Mais', ajustes: 'Ajustes' };
 function irPara(t, { topo = true } = {}) {
-  if (t === 'comanda' && !draft.active) { novaComandaSheet(); return; }
+  if (t === 'comanda' && !draft.active) { abrirComandaNova(); return; }
   if (t === 'ajustes') { abrirAjustes(); return; }
   sairDosAjustes();
   closeSheet(true);
@@ -140,7 +140,7 @@ function aberturaAbrir({ rever = false } = {}) {
   const marcados = new Set(DEMO.gente); let tocouDemo = false;
   const demoHTML = () => { const n = marcados.size, parte = n ? allocate(DEMO.preco, [...marcados].map(() => 1)) : [];
     let k = 0; return `<div class="papel topo-serrilha ab-demo"><div class="mono ab-demo-item"><span>1× ${DEMO.nome}</span><span>${BRL(DEMO.preco).replace('R$', '').trim()}</span></div>
-      ${DEMO.gente.map(g => { const on = marcados.has(g), v = on ? parte[k++] : 0; return `<button type="button" class="ab-demo-p mono ${on ? 'on' : ''}" data-ab-p="${g}" aria-pressed="${on}"><span class="ab-box" aria-hidden="true">${on ? '✓' : ''}</span><span>${g}</span><span class="ab-v">${on ? BRL(v).replace('R$', '').trim() : 'não dividiu'}</span></button>`; }).join('')}
+      ${DEMO.gente.map(g => { const on = marcados.has(g), v = on ? parte[k++] : 0; return `<button type="button" class="ab-demo-p mono ${on ? 'on' : ''}" data-ab-p="${g}" aria-pressed="${on}"><span class="ab-box" aria-hidden="true">${on ? I.check : ''}</span><span>${g}</span><span class="ab-v">${on ? BRL(v).replace('R$', '').trim() : 'não dividiu'}</span></button>`; }).join('')}
       <p class="mono ab-demo-r" role="status">${n ? (n === DEMO.gente.length ? 'Entre todos' : n === 1 ? 'Só uma pessoa paga' : `Entre ${n}`) + ` · ${BRL(Math.round(DEMO.preco / n))} cada` : 'Marque quem dividiu'}</p></div>`; };
   const s = jogoEstado();
   const telas = [
@@ -156,7 +156,7 @@ function aberturaAbrir({ rever = false } = {}) {
     { arte: `<div class="ab-tampas">${['primeira', 'pix', 'mesa-cheia', 'sorteio', 'explorador'].map((id, k) => `<span class="ab-tampa" style="--i:${k}">${tampaSVG(TAMPINHAS.find(t => t.id === id))}</span>`).join('')}</div>`,
       titulo: veterano ? `Você já chega com ${plural(s.ganhas.length, 'tampinha', 'tampinhas')}` : 'Junte tampinhas pelo caminho',
       texto: 'Usar o app rende tampinhas e níveis. É só uma brincadeira, e dá para desligar nos Ajustes.',
-      extra: catalog.me ? '' : `<div class="field ab-nome"><label for="ab-eu">Como chamam você na mesa? (opcional)</label><input id="ab-eu" class="kf-entrada" type="text" autocapitalize="words" autocomplete="off" maxlength="40" placeholder="Seu nome ou apelido"></div>` },
+      extra: catalog.me ? '' : `<div class="field ab-nome"><label for="ab-eu">Como chamam você na mesa?</label><input id="ab-eu" class="kf-entrada" type="text" autocapitalize="words" autocomplete="off" maxlength="40" placeholder="Seu nome ou apelido"></div>` },
   ];
   KitFacil.abertura.abrir({ telas, rever, rotulo: 'Apresentação do Conta Fácil',
     fim: () => rever ? 'Concluir' : draft.active ? 'Começar a usar' : 'Abrir uma comanda',
@@ -170,7 +170,7 @@ function aberturaAbrir({ rever = false } = {}) {
       if (tocouDemo || ultima) jogo.flags.abertura = jogo.flags.abertura || Date.now();
       jogoSalvar(); jogoConferir({ silencioso: true });
       render({ anchor: false });
-      const depois = como === 'extra' ? () => enterExample() : como === 'fim' && !rever && !draft.active ? () => novaComandaSheet() : null;
+      const depois = como === 'extra' ? () => enterExample() : como === 'fim' && !rever && !draft.active ? () => { if (tab !== 'inicio') { tab = 'inicio'; render({ anchor: false }); } abrirComandaNova(); } : null;
       // quem disse o nome na apresentação já vê a primeira tampinha ("Prazer, eu"); o que vinha depois espera a janela fechar
       const t = disseQuemE && jogoLigado() && TAMPINHAS.find(x => x.id === 'voce');
       return () => { if (t) setTimeout(() => tampaNova([t], () => { depois && depois(); }), semMovimento() ? 0 : 320); else depois && depois(); };

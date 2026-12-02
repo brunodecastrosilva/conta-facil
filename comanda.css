@@ -117,7 +117,7 @@
 .cmd-mesa .hint{color:var(--paper-muted)}
 .cmd-mesa .fq-lin{border-bottom:0}
 .cmd-mesa .item.open{margin:8px 0;font-family:var(--kf-font,inherit);color:var(--ink)}
-.cm-pe{display:flex;flex-direction:column;gap:2px;width:100%;background:none;border:0;color:inherit;font:inherit;font-size:13px;text-align:left;padding:8px 0 0;margin-top:6px;border-top:1px dashed var(--paper-ink);cursor:pointer;border-radius:4px}
+.cm-pe{display:flex;flex-direction:column;gap:2px;width:100%;background:none;border:0;color:inherit;font:inherit;font-size:13px;text-align:left;padding:8px 0 0;margin-top:6px;border-top:1px dashed var(--paper-ink);cursor:pointer;border-radius:0 0 4px 4px}
 .cm-l{display:flex;justify-content:space-between;gap:10px;line-height:20px}
 .cm-tot{font-weight:600;font-size:17px;line-height:28px;border-top:2px solid var(--paper-ink);margin-top:4px;padding-top:4px}
 .cm-aj{display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--paper-muted);margin-top:6px;font-family:var(--kf-font,inherit);font-weight:700}
@@ -639,3 +639,7 @@ body:has(#cf-trava) .cf-can,#cf-palco>*{will-change:transform,opacity}
 .dv-selo{position:absolute;left:46%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);border:2px solid #1B6B3F;color:#1B6B3F;font-weight:700;font-size:13px;letter-spacing:.14em;padding:1px 8px;border-radius:4px;background:color-mix(in srgb,var(--paper) 70%,transparent);pointer-events:none}
 .cf-dentro .cf-saiu{border-bottom:0;min-height:44px;font-size:14px}
 .cf-dentro .cf-saiu .pa-tx{font-weight:600}
+
+/* 1.13.1 · revisão de uso */
+.ip-box .i{width:15px;height:15px;stroke-width:3}
+.cu-fim{white-space:nowrap}

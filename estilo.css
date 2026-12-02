@@ -301,7 +301,7 @@ button.lin{border-radius:0}
 .podio ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .podio li{display:flex;gap:12px;align-items:flex-start}
 .podio-n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 13px/1 var(--f-display);background:var(--surface-2);color:var(--muted);flex:none;margin-top:1px}
-.podio li:first-child .podio-n{background:var(--ambar);color:var(--ambar-tinta)}
+.podio li.pod-1 .podio-n{background:var(--ambar);color:var(--ambar-tinta)}
 .podio-tx{display:grid;grid-template-columns:1fr auto;gap:2px 10px;flex:1;min-width:0;align-items:baseline}
 .podio-tx b{font-size:15.5px;overflow-wrap:anywhere}
 .podio-tx small{color:var(--muted);font-size:13px;white-space:nowrap}
@@ -547,3 +547,23 @@ body.kf-com-guia .wrap{padding-bottom:calc(var(--kf-pe-h) + var(--kf-gu-h) + 48p
 .cmd-una .dv-pes,.cmd-una .item-d,.item-d>summary::after,.it-lin::after,.cmd-una .dv-lin::after,.cmd-una .item-d>.it-lin::after,.pa-seta,details.fold>summary::after{transition-duration:var(--kf-ms);transition-timing-function:var(--kf-curva)}
 /* o botão que divide a linha com um campo tem a altura do campo */
 .row>.btn{min-height:50px}
+
+/* 1.13.1 · revisão de uso: o visto é um desenho (a fonte do cupom não tem o caractere e caía numa fonte reserva) */
+.ab-box .i{width:16px;height:16px;stroke-width:3}
+.ab-demo-p{padding-inline:0}
+/* leque da apresentação: os cupons de lado abrem mais e mostram o nome pela borda que fica à vista */
+.ab-leque{width:300px}
+.ab-cupom.c1{--x:-84px}.ab-cupom.c3{--x:84px}
+.ab-cupom.c1>*{text-align:left}.ab-cupom.c1>.mono:first-child{text-align:left}
+.ab-cupom.c3>*{text-align:right}.ab-cupom.c3>.mono:first-child{text-align:right}
+.ab-cupom.c1 .ab-l{justify-content:flex-start}.ab-cupom.c3 .ab-l{justify-content:flex-end}
+/* Excluir comanda continua vermelho, da largura de Fechar e logo abaixo dele (Regras, Art. 9), mas em contorno:
+   cheio, ele pesava o mesmo que Fechar comanda e era o botão mais forte da comanda vazia */
+.fim-acoes #cmd-excluir{background:transparent!important;color:var(--kf-bad)!important;border:2px solid currentColor;box-shadow:none!important}
+@media (hover:hover){.fim-acoes #cmd-excluir:hover{background:var(--kf-bad-soft)!important}}
+/* quem cobre a diferença: as opções começam à esquerda, como o resto do canhoto */
+.fc-quem{justify-content:flex-start}
+/* festa: o carimbo SALVA bate no pé do cupom, num espaço livre, e não em cima do nome do lugar */
+.festa-imp .imp-papel{padding-bottom:58px}
+.fp-gente{font-size:12.5px;margin-top:2px}
+.fp-carimbo-pe{top:auto;bottom:14px;right:16px}

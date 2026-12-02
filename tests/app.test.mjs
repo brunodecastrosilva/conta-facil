@@ -86,7 +86,7 @@ test('abertura: aparece na primeira vez, a demonstração recalcula, guarda o no
   // quem disse o nome na apresentação já recebe a primeira tampinha; ao fechar, segue para a nova comanda
   await p.locator('.tn').waitFor(); assert.match(await p.textContent('.tn-nome'), /Prazer, eu/);
   await p.click('#tn-ok');
-  await p.locator('#nc-local').waitFor(); // a última tela leva direto à nova comanda
+  await p.locator('#ini-local').waitFor(); assert.equal(await p.locator('.kf-dlg').count(), 0, 'a última tela leva ao lugar da nova comanda na Início, sem janela repetindo o formulário');
   await p.reload(); await p.locator('#view .imp').waitFor();
   assert.equal(await p.locator('.kf-abertura').count(), 0, 'a abertura não pode voltar sozinha');
   assert.match(await p.textContent('.saudacao'), /Bruno/);
@@ -717,15 +717,15 @@ test('1.6.0: quem cobre a diferença, quem já saiu da mesa, canhoto aberto numa
   await lancar(p, 'Pizza', 9000); // 30,00 de cada um; com 10% de serviço, 33,00
   const [ana, bruno, carla] = await p.evaluate(() => draft.people.map(x => x.id));
   const pagam = () => p.evaluate(() => { const c = compute(draft); return [draft.people.map(x => c.per[x.id].paid), c.transfers.map(t => [c.per[t.from].person.name, c.per[t.to].person.name, t.value])]; });
-  // Excluir comanda: mesma largura de Fechar comanda, em vermelho
-  const [lf, le, cor] = await p.evaluate(() => { const f = document.querySelector('#fechar-cmd'), e = document.querySelector('#cmd-excluir'), s = getComputedStyle(e).backgroundColor.match(/\d+/g).map(Number); return [Math.round(f.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().width), s]; });
+  // Excluir comanda: mesma largura de Fechar comanda, em vermelho (letra e contorno)
+  const [lf, le, cor] = await p.evaluate(() => { const f = document.querySelector('#fechar-cmd'), e = document.querySelector('#cmd-excluir'), s = getComputedStyle(e).color.match(/\d+/g).map(Number); return [Math.round(f.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().width), s]; });
   assert.equal(le, lf, 'Excluir tem a largura de Fechar'); assert.ok(cor[0] > 150 && cor[0] > cor[1] * 1.8 && cor[0] > cor[2] * 1.8, `Excluir é vermelho (${cor})`);
   const CAN = id => `[data-can="${id}"]`;
   await p.click('#fechar-cmd'); await p.locator('#cf').waitFor(); await p.waitForTimeout(1400);
   // dentro do canhoto aberto, as linhas de ações e o botão de pagar têm a mesma largura
   await p.click(`${CAN(ana)} [data-can-abre]`); await p.waitForTimeout(700);
   const L = await p.evaluate(q => { const s = document.querySelector(q), w = e => Math.round(e.getBoundingClientRect().width); return [...[...s.querySelectorAll('.cf-acoes')].map(w), ...[...s.querySelectorAll('.cf-pg .btn')].map(w)]; }, `${CAN(ana)} .cf-dentro`);
-  assert.ok(L.length >= 3 && L.every(x => Math.abs(x - L[0]) <= 1), `no canhoto aberto: ${L}`);
+  assert.ok(L.length >= 2 && L.every(x => Math.abs(x - L[0]) <= 1), `no canhoto aberto: ${L}`);
   // Ana paga menos: os outros dividem (padrão) ou uma pessoa cobre
   await p.click(`${CAN(ana)} [data-can-valor]`); await p.locator(`${CAN(ana)} [data-can-custom]`).fill('2000'); await p.locator(`${CAN(ana)} [data-can-custom]`).blur(); await p.waitForTimeout(400);
   assert.match(await p.textContent(`${CAN(ana)} .fc-cobre-t`), /Quem cobre\s*R\$\s13,00/);
@@ -945,7 +945,7 @@ test('1.8.7: todo botão de exclusão é vermelho, no claro e no escuro, inclusi
   const VERM = 'rgb(179, 54, 43)';
   // varre a tela: todo botão à vista que exclui, remove ou apaga tem fundo vermelho (ou ícone vermelho, se for só ícone)
   const varrer = () => p.evaluate(VERM => [...document.querySelectorAll('button')].filter(b => b.getClientRects().length && !b.closest('#kf-saidas') && /^(Excluir|Remover|Apagar|Restaurar padrões)/.test((b.textContent.trim() || b.getAttribute('aria-label') || '').trim()))
-    .map(b => { const c = getComputedStyle(b), so = !b.textContent.trim(); return [(b.textContent.trim() || b.getAttribute('aria-label')).slice(0, 30), so && b.classList.contains('ic-btn') ? c.color === getComputedStyle(document.documentElement).getPropertyValue('--kf-bad').trim() || /^rgb\((1[5-9]\d|2\d\d), /.test(c.color) : c.backgroundColor === VERM && c.color === 'rgb(255, 255, 255)']; }), VERM);
+    .map(b => { const c = getComputedStyle(b), so = !b.textContent.trim(); return [(b.textContent.trim() || b.getAttribute('aria-label')).slice(0, 30), (so && b.classList.contains('ic-btn')) || b.id === 'cmd-excluir' ? c.color === getComputedStyle(document.documentElement).getPropertyValue('--kf-bad').trim() || /^rgb\((1[5-9]\d|2\d\d), /.test(c.color) : c.backgroundColor === VERM && c.color === 'rgb(255, 255, 255)']; }), VERM);
   const conferir = async (onde, minimo = 1) => { const r = await varrer(); assert.ok(r.length >= minimo, `${onde}: achou ${r.length} botões de exclusão`); assert.deepEqual(r.filter(x => !x[1]).map(x => x[0]), [], `${onde}: botão de exclusão que não é vermelho`); };
   await salvarComanda(p, 'Cantina A', ['Ana', 'Bruno'], { nome: 'Suco', qtd: 2, preco: 1290 });
   await p.fill('#ini-local', 'Cantina do Teste'); await p.click('#ini-form button[type=submit]');
@@ -1113,7 +1113,8 @@ test('1.12.x: comanda fechada em canhotos: transição, barra de recebido, Ver c
   assert.match(await p.textContent('.cf-cabeca .cu-cab'), /CANTINA A|Cantina A/); assert.match(await p.textContent('.cf-faixa'), /FECHADA[\s\S]*Reabrir a comanda/);
   // sem chave Pix de "você", não há Receber com Pix; o canhoto aberto tem Compartilhar e Pagar valor diferente, sem PDF
   await p.click(`${CAN(ana)} [data-can-abre]`); await p.locator(`${CAN(ana)} .cf-dentro`).waitFor();
-  assert.deepEqual(await p.locator(`${CAN(ana)} .cf-dentro button`).allTextContents().then(x => x.map(t => t.trim())), ['Ver cupom', 'Pagar valor diferente', 'Marcar como pago']);
+  assert.deepEqual(await p.locator(`${CAN(ana)} .cf-dentro button`).allTextContents().then(x => x.map(t => t.trim())), ['Ver cupom', 'Pagar valor diferente']);
+  assert.equal(await p.locator(`${CAN(ana)} .cf-rapido [data-can-pago="marcar"]`).count(), 1, 'aberto, o canhoto guarda "Marcar como pago" no mesmo lugar');
   // Ver cupom abre a janela do cupom, e Compartilhar manda o cupom em PDF
   // a biblioteca do PDF vem do CDN, bloqueado nos testes: uma de mentira basta para ver o arquivo sair
   await p.evaluate(() => { window.__arq = null; window.jspdf = { jsPDF: class { addPage() {} addImage() {} output() { return new Blob(['%PDF'], { type: 'application/pdf' }); } } }; window.saveFile = async (nome, blob) => { window.__arq = [nome, blob.type, blob.size > 0]; }; });
@@ -1132,7 +1133,7 @@ test('1.12.x: comanda fechada em canhotos: transição, barra de recebido, Ver c
   await p.click('.kf-dlg [data-kf-fechar]'); await p.locator('.kf-ov').waitFor({ state: 'detached' });
   // receber é carimbar: a barra anda, o canhoto pago perde o Receber com Pix
   const barra = () => p.evaluate(() => [+document.querySelector('.cf-barra-f').dataset.f, document.querySelector('.cf-barra').classList.contains('cheia'), (document.querySelector('.cf-falta')?.textContent || '').replace(/\s+/g, ' ').trim(), document.querySelector('#cf-salvar').className]);
-  await p.click(`${CAN(ana)} .cf-pg [data-can-pago="marcar"]`); await p.locator(`${CAN(ana)} .cf-pago`).waitFor();
+  await p.click(`${CAN(ana)} .cf-rapido [data-can-pago="marcar"]`); await p.locator(`${CAN(ana)} .cf-pago`).waitFor();
   assert.equal(await p.locator(`${CAN(ana)} [data-can-pix]`).count(), 0);
   assert.deepEqual(await pulso('#cf-salvar'), [0], 'enquanto falta receber, Salvar fica quieto');
   let b = await barra(); assert.ok(Math.abs(b[0] - 1 / 3) < .01); assert.deepEqual(b.slice(1), [false, '', 'kf-btn kf-pri fechar-btn']);

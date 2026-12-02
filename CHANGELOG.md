@@ -3,6 +3,21 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.14.0 · 2026-12-01
+
+Revisão de uso: o app foi usado do começo ao fim (apresentação, comanda, pagamento, festa, Histórico, Tampinhas, Mais) e cada defeito foi corrigido na causa.
+
+- **Histórico não troca mais quem é você:** "Mostrar gastos de" gravava a pessoa escolhida em "Você nas comandas"; ver os gastos da Ana fazia o app cumprimentar a Ana, mudar o Pix e o "você" das comandas. Agora só muda a tela. Os títulos acompanham a escolha ("Seu gasto", "Onde Ana mais vai", "Lugares mais visitados"), e empates dividem a posição (1, 1, 1, e não 1, 2, 3).
+- **Quem está na mesa:** você e as pessoas cadastradas aparecem para entrar com um toque (você primeiro, depois quem mais sai com você). Antes era preciso digitar até o próprio nome, já dito na apresentação.
+- **Abrir comanda sem janela repetida:** o fim da apresentação e o botão do centro, na Início, levam ao campo "Nome do lugar" do próprio papel, em vez de abrir uma janela "Nova comanda" igual ao formulário que estava atrás. A Início ganhou as turmas, que antes só estavam na janela.
+- **Canhoto aberto:** "Marcar como pago" fica onde estava, com o mesmo desenho; antes pulava para o fim, ficava preto e deixava uma faixa vazia só com a seta. "Recebi" e "Devolvi" também não aparecem mais duas vezes.
+- **Excluir comanda em contorno vermelho**, ainda logo abaixo de Fechar comanda e da mesma largura (Regras, Art. 9º): cheio, pesava o mesmo que Fechar e era o botão mais forte da comanda vazia.
+- **Cabeçalho da comanda:** o lápis anda com a última palavra do nome; com o total maior, ele caía sozinho numa linha (e, na comanda fechada, deixava uma linha em branco).
+- **Visto desenhado:** na apresentação e na janela do item, o "✓" da fonte do cupom caía numa fonte reserva e aparecia como "√".
+- **Textos:** "Falta 1 de 3 unidades" (antes "Faltam 1 unidade (2 de 3)"); a tampinha nova diz o que você fez ("Você disse quem é nas comandas. +60 pontos", antes "Diga quem é você nas comandas: feito."); "Como chamam você na mesa?" sem "(opcional)" (Código, Art. 6º).
+- **Ícone da tampinha Mesa cheia:** uma mesa redonda com quatro cadeiras vista de cima. O desenho antigo, de perfil, parecia uma taça (Regras, Art. 1º).
+- **Acabamento:** a linha tracejada acima do consumo não enrola mais nas pontas; as opções de "Quem cobre" começam à esquerda; na festa, o carimbo SALVA bate no pé do cupom, e não em cima do nome do lugar; no leque da apresentação os nomes dos cupons de lado aparecem inteiros; na demonstração, os valores alinham com o preço do item.
+
 ## 1.13.0 · 2026-11-19
 
 Revisão geral do app (relatório no Projeto: `claude/revisao-geral-1.12.6.md`).
