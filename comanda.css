@@ -652,12 +652,29 @@ body:has(#cf-trava) .cf-can,#cf-palco>*{will-change:transform,opacity}
 .cf-faixa .cf-trilho{background:color-mix(in srgb,var(--paper-ink) 13%,var(--paper))}
 .cf-faixa .cf-barra-f,.cf-faixa .cf-ok{background:#1B6B3F}
 .cf-faixa .cf-ok{color:#fff}
-/* marcar como pago: o espaço tracejado onde o carimbo PAGO vai cair, mais leve que um botão cheio de contorno */
-.cf-papel .cf-rapido .btn[data-can-pago="marcar"]{box-shadow:none!important;border:1.5px dashed color-mix(in srgb,var(--paper-ink) 55%,var(--paper));font-weight:500}
-@media (hover:hover){.cf-papel .cf-rapido .btn[data-can-pago="marcar"]:hover{border-style:solid;border-color:var(--paper-ink)}}
 .cf-mesa .kf-btn,.cf-pe .kf-btn{width:100%;min-height:48px;gap:8px}
 /* uma coluna de valores só: o total do cabeçalho termina a 30 px da borda do papel (8 do cabeçalho + 2 + seta de 18 + 2),
    e o recebido e o valor de cada canhoto terminam no mesmo ponto */
 :root{--cu-dir:30px}
 .cf-faixa{padding-right:var(--cu-dir)}
-.cf-topo{padding-right:calc(var(--cu-dir) - 8px)}
+
+/* 1.14.2 · o canhoto é a linha da pessoa na comanda aberta, destacada do papel: a mesma grade (número, nome, valor e seta),
+   a mesma letra e o mesmo lugar, com a borda serrilhada do papel em cima e embaixo, como o preâmbulo */
+.cf-cans{gap:4px}
+.cf-can{--zz:6px;display:block;margin-block:var(--zz);filter:drop-shadow(0 2px 5px rgba(0,0,0,.13))}
+.cf-can::before,.cf-can::after{content:"";position:absolute;left:0;right:0;height:var(--zz);background-size:12px var(--zz);background-repeat:repeat-x;pointer-events:none}
+.cf-can::before{top:calc(-1 * var(--zz));background-image:conic-gradient(from 135deg at top,var(--paper) 90deg,#0000 0)}
+.cf-can::after{bottom:calc(-1 * var(--zz));background-image:conic-gradient(from -45deg at bottom,var(--paper) 90deg,#0000 0)}
+.cf-lin{display:grid;grid-template-columns:34px 1fr auto 14px;gap:8px;align-items:baseline;width:calc(100% - 32px);margin:0 16px;min-height:48px;padding:10px 0;border:0;border-bottom:1px dashed var(--paper-line);background:none;color:var(--paper-ink);text-align:left;cursor:pointer;font:inherit}
+.cf-lin::after{content:"";width:7px;height:7px;border-right:2px solid var(--paper-muted);border-bottom:2px solid var(--paper-muted);justify-self:end;align-self:center;transform:rotate(45deg);margin-top:-4px;transition:transform .3s var(--ease,ease),margin-top .3s}
+.cf-lin[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:4px}
+.cf-lin:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
+@media (hover:hover){.cf-lin:hover{background:color-mix(in srgb,var(--paper-ink) 4%,transparent)}}
+.cf-lin .cf-num{font-size:13px;font-weight:600;color:var(--paper-muted)}
+.cf-lin .cf-nome{font-size:15px;font-weight:600;line-height:22px;min-width:0;overflow-wrap:anywhere}
+.cf-lin .cf-vn{font-size:15px;font-weight:600;white-space:nowrap}
+.cf-can .cf-corpo{padding:10px 16px 14px;gap:10px}
+.cf-can .cf-obs{padding-left:42px}
+.cf-can .cf-dentro{padding:0}
+.cf-rapido{min-height:44px}
+.cf-rapido .cf-pago{margin-left:42px}

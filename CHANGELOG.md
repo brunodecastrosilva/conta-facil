@@ -3,6 +3,16 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.14.2 · 2026-12-01
+
+Comanda fechada fiel à aberta, a pedido do Bruno ("o design original da comanda aberta deve ser preservado na comanda fechada").
+
+- **O canhoto é a linha da pessoa destacada do papel:** a mesma grade da comanda aberta (número, nome, valor sem "R$" e a seta no fim), a mesma letra e o mesmo lugar. Fechar e reabrir não troca mais a aparência das linhas; só o papel se separa. Saíram o toco com o picote vertical e o "R$" de cada canhoto. Tocar na linha abre o canhoto, como tocar no nome abre os atalhos na comanda aberta.
+- **Borda serrilhada nos canhotos**, em cima e embaixo, igual à do alto da comanda: todos os pedaços parecem do mesmo papel. Ao fechar, a sombra e a serrilha aparecem enquanto o canhoto se destaca; ao reabrir, somem.
+- **Botões do canhoto iguais:** "Marcar como pago", "Ver cupom", "Pagar valor diferente" e os outros têm o mesmo contorno, a mesma letra e a largura toda (o tracejado da 1.14.1 saiu).
+- **Reabrir sem linha repetida:** no começo do filme de reabrir, a primeira linha da comanda aparecia por um instante junto com o canhoto que voltava.
+- Fica da 1.14.1: Reabrir no pé, carimbo e recebido na mesma faixa.
+
 ## 1.14.1 · 2026-12-01
 
 Comanda fechada, a pedido do Bruno ("o Reabrir parece estar no lugar errado").

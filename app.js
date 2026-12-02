@@ -1,6 +1,6 @@
 /* Conta Fácil · motor do app: modelo, contas, Pix, cupons, sincronização e a tela da comanda.
    As outras telas ficam em telas.js; níveis e tampinhas, em jogo.js; moldura, abertura e guia, em casca.js. */
-const VERSAO = '1.14.1';
+const VERSAO = '1.14.2';
 const APP_URL = location.origin + location.pathname;
 
 /* ---------- utilidades ---------- */
@@ -427,10 +427,10 @@ function aplicarSync(R) {
 /* O Kit Fácil cuida do que é comum e não aparece no desenho: sincronização, avaliação, apoio, cópia de segurança,
    Ajustes, janelas e avisos. A abertura (onboarding) e o guia são os do próprio app (abertura em casca.js). */
 const NOVIDADES = [
-  { versao: '1.14.1', itens: [
-    'Comanda fechada mais limpa: o carimbo FECHADA e o recebido dividem a mesma faixa, e os valores ficam numa coluna só',
-    '"Reabrir a comanda" foi para o pé, onde ficava "Fechar comanda"',
-    '"Marcar como pago" virou o espaço tracejado onde o carimbo PAGO cai',
+  { versao: '1.14.2', itens: [
+    'Comanda fechada com a cara da aberta: cada canhoto é a linha da pessoa destacada do papel, com o mesmo número, nome, valor e seta',
+    'Os canhotos têm a borda serrilhada do papel, como o alto da comanda, e todos os botões deles são iguais',
+    '"Reabrir a comanda" fica no pé, onde ficava "Fechar comanda"',
   ] },
   { versao: '1.14.0', itens: [
     'Quem está na mesa: você e quem você já cadastrou entram com um toque',
@@ -1988,9 +1988,10 @@ function corteFechar(virar) {
     an(b.el, [{ rotate: '0deg' }, { rotate: (i % 2 ? -.7 : .7) + 'deg' }, { rotate: '0deg' }], { ...o, easing: 'ease-in-out' });
     if (a) { an(b.el.querySelector('.cf-num'), [{ transform: de(a.n, b.n) }, { transform: 'none' }], o); an(b.el.querySelector('.cf-nome'), [{ transform: de(a.nome, b.nome) }, { transform: 'none' }], o);
       an(b.el.querySelector('.cf-vn'), [{ transform: `translate(${a.v.r - b.v.r}px, ${a.v.y - b.v.y - dy}px)` }, { transform: 'none' }], o); }
-    an(b.el.querySelector('.cf-rs'), [{ opacity: 0 }, { opacity: 1 }], { duration: ms * .5, delay: atraso + ms * .3 });
     b.el.querySelectorAll('.cf-rapido, .cf-obs, .cf-dentro').forEach(x => an(x, [{ opacity: 0 }, { opacity: 1 }], { duration: ms * .5, delay: atraso + ms * .35 }));
-    b.el.querySelectorAll('.cf-sombra, .cf-picote').forEach(x => an(x, [{ opacity: 0 }, { opacity: 1 }], o));
+    // o papel se destaca: a sombra e as bordas serrilhadas aparecem enquanto o canhoto anda
+    an(b.el, [{ filter: 'drop-shadow(0 0 0 rgba(0,0,0,0))' }, { filter: 'drop-shadow(0 2px 5px rgba(0,0,0,.13))' }], o);
+    ['::before', '::after'].forEach(pe => an(b.el, [{ opacity: 0 }, { opacity: 1 }], { ...o, pseudoElement: pe }));
   });
   an(cola, [{ opacity: 1 }, { opacity: 0 }], { duration: 260 });
   an(fGrupo, [{ opacity: 1 }, { opacity: 0 }], { duration: 220 });
@@ -2021,15 +2022,15 @@ function corteReabrir(virar) {
     an(f, [{ rotate: '0deg' }, { rotate: (i % 2 ? -.7 : .7) + 'deg' }, { rotate: '0deg' }], { ...o, easing: 'ease-in-out' });
     if (b) { an(f.querySelector('.cf-num'), [{ transform: 'none' }, { transform: ate(b.n, a.n) }], o); an(f.querySelector('.cf-nome'), [{ transform: 'none' }, { transform: ate(b.nome, a.nome) }], o);
       an(f.querySelector('.cf-vn'), [{ transform: 'none' }, { transform: `translate(${b.v.r - a.v.r}px, ${b.v.y - a.v.y - dy}px)` }], o); }
-    an(f.querySelector('.cf-rs'), [{ opacity: 1 }, { opacity: 0 }], { duration: ms * .4, delay: atraso });
     f.querySelectorAll('.cf-rapido, .cf-obs, .cf-dentro').forEach(x => an(x, [{ opacity: 1 }, { opacity: 0 }], { duration: ms * .4, delay: atraso }));
-    f.querySelectorAll('.cf-sombra, .cf-picote').forEach(x => an(x, [{ opacity: 1 }, { opacity: 0 }], o));
+    an(f, [{ filter: 'drop-shadow(0 2px 5px rgba(0,0,0,.13))' }, { filter: 'drop-shadow(0 0 0 rgba(0,0,0,0))' }], o);
+    ['::before', '::after'].forEach(pe => an(f, [{ opacity: 1 }, { opacity: 0 }], { ...o, pseudoElement: pe }));
   });
   fSaem.forEach(f => an(f, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(14px)' }], { duration: 240 }));
   an(fFaixa, [{ opacity: 1 }, { opacity: 0 }], { duration: 260 });
   // o papel da comanda aberta se estende por baixo dos canhotos que chegam e, quando eles encostam, desce de uma vez
   const H = R.art.h + 12, rec = y => `inset(-12px 0px ${Math.max(0, H - 12 - (y - R.art.y))}px 0px)`, fase2 = 340, total = tudo + fase2;
-  const yIni = A.cabeca.b + 6, yLin = l0 ? l0.lin.y : R.grupo.y, yFimLin = lf ? lf.lin.b : R.grupo.b;
+  const yIni = A.cab.b + 6, yLin = l0 ? l0.lin.y : R.grupo.y, yFimLin = lf ? lf.lin.b : R.grupo.b;
   an(art, [{ clipPath: rec(yIni), easing: MOVE.css }, { clipPath: rec(Math.max(yIni, yLin)), offset: tudo / total, easing: 'steps(1, jump-start)' }, { clipPath: rec(yFimLin), offset: tudo / total, easing: MOVE.css }, { clipPath: rec(R.art.b + 12) }], { duration: total, easing: 'linear', fill: 'backwards' });
   $$('#groups-card > .cu-tit, #groups-card > .dv-col', v).forEach(x => an(x, [{ opacity: 0 }, { opacity: 1 }], { duration: ms * .5, delay: 120 }));
   $$('.cu-ico .i', v).forEach(x => an(x, [{ opacity: 0 }, { opacity: getComputedStyle(x).opacity }], { duration: 260, delay: tudo * .5 }));
@@ -2039,8 +2040,9 @@ function corteReabrir(virar) {
   corteSoltar(corteVez, () => corteAoFim([], total));
 }
 // no fim, nada sobra: as animações soltam os elementos e o palco sai
+// no fim do corte, as animações paradas saem; subtree inclui as da serrilha dos canhotos (::before e ::after)
 function corteAoFim(fim, ms) {
-  const vez = corteVez, acabar = () => { if (!corteRodando || vez !== corteVez) return; $$('#view *').forEach(e => { if (e.getAnimations) e.getAnimations().forEach(a => { if (a.effect && a.effect.getComputedTiming().fill !== 'none' && a.playState === 'finished') a.cancel(); }); }); corteLimpar(); };
+  const vez = corteVez, acabar = () => { if (!corteRodando || vez !== corteVez) return; ($('#view')?.getAnimations({ subtree: true }) || []).forEach(a => { if (a.effect && a.effect.getComputedTiming().fill !== 'none' && a.playState === 'finished') a.cancel(); }); corteLimpar(); };
   setTimeout(acabar, ms + 120);
 }
 /* "Fechar comanda" (com a comanda pronta para fechar) e "Salvar no histórico" (com tudo recebido) chamam a atenção com a
@@ -2090,20 +2092,18 @@ function canhotoHTML(d, u, i, c) {
   const pg = contaPaga(d, u, c), ab = canAberto === u.id, brl = v => BRL(v).replace('R$', '').trim();
   const obs = [u.members.length > 1 ? 'cupom compartilhado' : '', cupomSaiu(d, u) ? 'saiu da mesa' : '',
     pg.estado === 'falta' ? `pagou ${brl(pg.pago)} · falta ${brl(pg.falta)}` : pg.estado === 'troco' ? `pagou ${brl(pg.pago)} · devolver ${brl(pg.troco)}` : pg.estado === 'parte' ? `pago em parte · falta ${brl(pg.falta)}` : ''].filter(Boolean).join(' · ');
-  const seta = `<button type="button" class="ic-btn cf-seta" data-can-abre="${u.id}" aria-expanded="${ab}" aria-label="${ab ? 'Fechar' : 'Abrir'} o canhoto de ${esc(u.name)}">${I.next}</button>`;
   const selo = pg.estado === 'pago' ? '<span class="cf-pago">PAGO</span>' : '';
   // a ação do momento fica no mesmo lugar, com o canhoto aberto ou fechado; aberto, ele mostra embaixo o cupom e as opções
   const rapido = pg.estado === 'aberto' ? `<button type="button" class="btn small" data-can-pago="marcar">${I.ok}Marcar como pago</button>`
     : pg.estado === 'pago' ? selo : `<button type="button" class="btn small" data-can-pago="acertar">${I.ok}${pg.estado === 'troco' ? 'Devolvi ' + BRL(pg.troco) : 'Recebi ' + BRL(pg.falta)}</button>`;
   const pix = pixReceber(d, u, c);
   const dentro = ab ? `<div class="cf-dentro" data-kf-exp="can-${u.id}">
-      <div class="cf-acoes"><button type="button" class="btn small ghost" data-can-cupom>${I.file}Ver cupom</button>${pix ? `<button type="button" class="btn small ghost" data-can-pix>${I.qr}Receber com Pix</button>` : ''}</div>
+      <div class="cf-acoes"><button type="button" class="btn small" data-can-cupom>${I.file}Ver cupom</button>${pix ? `<button type="button" class="btn small" data-can-pix>${I.qr}Receber com Pix</button>` : ''}</div>
       ${canhotoExtras(d, u, c)}${(() => { const pgH = botoesPagoHTML(u, pg, { semAcerto: true }); return pgH ? `<div class="cf-pg">${pgH}</div>` : ''; })()}</div>` : '';
+  // o canhoto é a linha da pessoa na comanda aberta, destacada do papel: mesmo número, nome, valor e seta, no mesmo lugar
   return `<article class="cf-papel cf-can ${pg.estado}" data-can="${u.id}" aria-label="Canhoto de ${esc(u.name)}: ${BRL(pg.devido)}${pg.estado === 'pago' ? ', pago' : ''}">
-    <span class="cf-sombra" aria-hidden="true"></span>
-    <div class="cf-toco" aria-hidden="true"><span class="cf-num">${String(i + 1).padStart(2, '0')}</span><span class="cf-picote"></span></div>
-    <div class="cf-corpo"><div class="cf-topo"><span class="cf-nome">${esc(u.name)}</span><span class="cf-valor"><span class="cf-rs">R$\u00a0</span><span class="cf-vn">${brl(pg.devido)}</span></span></div>${obs ? `<div class="cf-obs">${esc(obs)}</div>` : ''}
-      <div class="cf-rapido">${rapido}${seta}</div>${dentro}</div></article>`;
+    <button type="button" class="cf-topo cf-lin" data-can-abre="${u.id}" aria-expanded="${ab}" aria-label="${esc(u.name)}, ${BRL(pg.devido)}. ${ab ? 'Fechar' : 'Abrir'} o canhoto"><span class="cf-num">${String(i + 1).padStart(2, '0')}</span><span class="cf-nome">${esc(u.name)}</span><span class="cf-vn">${brl(pg.devido)}</span></button>
+    <div class="cf-corpo">${obs ? `<div class="cf-obs">${esc(obs)}</div>` : ''}<div class="cf-rapido">${rapido}</div>${dentro}</div></article>`;
 }
 function fechadaHTML(d, c) {
   const falta = faltaReceber(d, c), troco = trocoDevolver(d, c), rec = recebidoDe(d, c), f = c.total > 0 ? Math.max(0, Math.min(1, rec / c.total)) : 0;
