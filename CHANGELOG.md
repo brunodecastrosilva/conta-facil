@@ -3,6 +3,10 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.14.7 · 2026-12-02
+
+- **Impressora da Início (e da apresentação e da festa):** o papel começava na borda de baixo da fenda, como se estivesse colado na frente da impressora. Causa: a margem de cima do papel (7 px) somava com a margem negativa da saída, e uma sombra de 16 px escondia o resto. Agora o papel começa na borda de cima da fenda e atravessa a abertura inteira, com a sombra só no trecho que ainda está dentro dela; ao imprimir, o texto sai de dentro da fenda.
+
 ## 1.14.6 · 2026-12-02
 
 - **Tiras das Últimas comandas, na Início:** no iPhone, a serrilha aparecia desencontrada do papel (dentes com a ponta cortada, uma fresta clara entre os dentes e o papel, as fileiras tortas). Causa: a serrilha eram faixas soltas desenhadas por cima da tira girada, e o Safari as rasterizava separadas do papel. Agora a serrilha é recortada no próprio papel (máscara), em cima e embaixo, e a sombra fica no item da lista, acompanhando os dentes.

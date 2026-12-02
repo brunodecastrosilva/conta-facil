@@ -578,3 +578,9 @@ body.kf-com-guia .wrap{padding-bottom:calc(var(--kf-pe-h) + var(--kf-gu-h) + 48p
   --dente:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/calc(2 * var(--zz)) 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/calc(2 * var(--zz)) 51% repeat-x;
   -webkit-mask:var(--dente);mask:var(--dente)}
 .tira::before,.tira::after{content:none!important}
+/* 1.14.7 · o papel sai de dentro da fenda: começa na borda de cima dela (y 11 da boca) e atravessa a abertura inteira,
+   com a sombra da fenda só por cima do trecho que ainda está dentro dela. Antes, a margem de cima do papel (7 px) somava
+   com a margem negativa da saída e o papel começava na borda de baixo da fenda, por baixo de uma sombra de 16 px */
+.imp-saida{margin-top:-23px;display:flow-root}
+.imp-saida>.imp-papel{margin-top:0} /* a margem de cima do papel (7 px) empurrava o começo dele para a borda de baixo da fenda */
+.imp-saida::before{height:11px;background:linear-gradient(180deg,rgba(0,0,0,.62) 0,rgba(0,0,0,.34) 55%,rgba(0,0,0,.1) 100%)}
