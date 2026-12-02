@@ -1,6 +1,6 @@
 /* Conta Fácil · motor do app: modelo, contas, Pix, cupons, sincronização e a tela da comanda.
    As outras telas ficam em telas.js; níveis e tampinhas, em jogo.js; moldura, abertura e guia, em casca.js. */
-const VERSAO = '1.14.3';
+const VERSAO = '1.14.4';
 const APP_URL = location.origin + location.pathname;
 
 /* ---------- utilidades ---------- */
@@ -427,6 +427,10 @@ function aplicarSync(R) {
 /* O Kit Fácil cuida do que é comum e não aparece no desenho: sincronização, avaliação, apoio, cópia de segurança,
    Ajustes, janelas e avisos. A abertura (onboarding) e o guia são os do próprio app (abertura em casca.js). */
 const NOVIDADES = [
+  { versao: '1.14.4', itens: [
+    'Fechar a comanda rasga o papel: cada canhoto solta primeiro pela esquerda e o rasgo corre até a direita',
+    'Reabrir sem buraco nem pausa: o papel fica inteiro por baixo, os canhotos se encaixam e o resto da comanda sobe no lugar',
+  ] },
   { versao: '1.14.3', itens: [
     'Comanda fechada com a cara da aberta: cada canhoto é a linha da pessoa destacada do papel, com o mesmo número, nome, valor e seta',
     'Os canhotos se separam pelo picote rasgado, e as duas metades de cada rasgo se encaixam; todos os botões deles são iguais',
@@ -1985,7 +1989,8 @@ function corteFechar(virar) {
     const a = porId[b.id], atraso = i * passo, o = { duration: ms, delay: atraso };
     const dy = a ? a.lin.y - b.can.y : 0, de = (p, q) => `translate(${p.x - q.x}px, ${p.y - q.y - dy}px)`;
     fim.push(an(b.el, [{ transform: `translateY(${dy}px)` }, { transform: 'none' }], o));
-    an(b.el, [{ rotate: '0deg' }, { rotate: (i % 2 ? -.7 : .7) + 'deg' }, { rotate: '0deg' }], { ...o, easing: 'ease-in-out' });
+    // rasgo: o canhoto gira preso pela ponta direita; a esquerda solta primeiro e o rasgo corre até a direita
+    an(b.el, [{ rotate: '0deg', transformOrigin: '100% 0%' }, { rotate: '-1.4deg', transformOrigin: '100% 0%', offset: .25 }, { rotate: '0deg', transformOrigin: '100% 0%', offset: .6 }, { rotate: '0deg', transformOrigin: '100% 0%' }], { ...o, easing: 'cubic-bezier(.3,0,.3,1)' });
     if (a) { an(b.el.querySelector('.cf-num'), [{ transform: de(a.n, b.n) }, { transform: 'none' }], o); an(b.el.querySelector('.cf-nome'), [{ transform: de(a.nome, b.nome) }, { transform: 'none' }], o);
       an(b.el.querySelector('.cf-vn'), [{ transform: `translate(${a.v.r - b.v.r}px, ${a.v.y - b.v.y - dy}px)` }, { transform: 'none' }], o); }
     b.el.querySelectorAll('.cf-rapido, .cf-obs, .cf-dentro').forEach(x => an(x, [{ opacity: 0 }, { opacity: 1 }], { duration: ms * .5, delay: atraso + ms * .35 }));
@@ -1994,12 +1999,15 @@ function corteFechar(virar) {
   });
   an(cola, [{ opacity: 1 }, { opacity: 0 }], { duration: 260 });
   an(fGrupo, [{ opacity: 1 }, { opacity: 0 }], { duration: 220 });
-  [fRestos, fFim].forEach(f => an(f, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(44px)' }], { duration: 440, easing: 'cubic-bezier(.5,0,.75,.4)' }));
+  // o resto da comanda (pedidos, total, botões) sai antes de os canhotos crescerem: não se cruzam com eles
+  [fRestos, fFim].forEach(f => an(f, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(24px)' }], { duration: 240, easing: 'cubic-bezier(.5,0,.75,.4)' }));
   $$('.cu-ico .i', cf).forEach(x => an(x, [{ opacity: .65 }, { opacity: 0 }], { duration: 220 }));
   const selo = $('.cf-selo', cf), tudo = ms + Math.max(0, B.length - 1) * passo;
   an(selo, [{ opacity: 0, transform: 'rotate(-6deg) scale(1.7)' }, { opacity: 1, transform: 'rotate(-6deg) scale(.94)', offset: .7 }, { opacity: 1, transform: 'rotate(-6deg) scale(1)' }], { duration: 300, delay: tudo - 300, easing: 'cubic-bezier(.3,0,.2,1)' });
   $$('.cf-rec-l, .cf-barra, .cf-mesa, .cf-pe', v).forEach((x, i) => an(x, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: ms * .6, delay: ms * .4 + i * 50 }));
-  corteSoltar(corteVez, () => { setTimeout(() => { try { navigator.vibrate?.(16); } catch {} }, tudo - 90); corteAoFim(fim, tudo); });
+  // cada rasgo dá um toque curto no celular, no ritmo dos canhotos; o último, um pouco mais firme
+  const tremer = ms0 => setTimeout(() => { try { navigator.vibrate?.(ms0); } catch {} }, 0);
+  corteSoltar(corteVez, () => { B.forEach((_, i) => setTimeout(() => tremer(6), i * passo + ms * .3)); setTimeout(() => tremer(16), tudo - 90); corteAoFim(fim, tudo); });
 }
 function corteReabrir(virar) {
   const { ms, passo } = CORTE, v = $('#view'), cf0 = $('#cf', v);
@@ -2018,7 +2026,8 @@ function corteReabrir(virar) {
     const f = fCans[i], b = porId[a.id], atraso = (n - 1 - i) * passo, o = { duration: ms, delay: atraso };
     const dy = b ? b.lin.y - a.can.y : 0, ate = (p, q) => `translate(${p.x - q.x}px, ${p.y - q.y - dy}px)`;
     fim.push(an(f, [{ transform: 'none', clipPath: 'inset(0px 0px 0px 0px)' }, { transform: `translateY(${dy}px)`, clipPath: `inset(0px 0px ${Math.max(0, a.can.h - (b ? b.lin.h : a.can.h))}px 0px)` }], o));
-    an(f, [{ rotate: '0deg' }, { rotate: (i % 2 ? -.7 : .7) + 'deg' }, { rotate: '0deg' }], { ...o, easing: 'ease-in-out' });
+    // o mesmo rasgo ao contrário: a direita encosta primeiro e a esquerda fecha por último
+    an(f, [{ rotate: '0deg', transformOrigin: '100% 0%' }, { rotate: '0deg', transformOrigin: '100% 0%', offset: .4 }, { rotate: '-1.4deg', transformOrigin: '100% 0%', offset: .75 }, { rotate: '0deg', transformOrigin: '100% 0%' }], { ...o, easing: 'cubic-bezier(.3,0,.3,1)' });
     if (b) { an(f.querySelector('.cf-num'), [{ transform: 'none' }, { transform: ate(b.n, a.n) }], o); an(f.querySelector('.cf-nome'), [{ transform: 'none' }, { transform: ate(b.nome, a.nome) }], o);
       an(f.querySelector('.cf-vn'), [{ transform: 'none' }, { transform: `translate(${b.v.r - a.v.r}px, ${b.v.y - a.v.y - dy}px)` }], o); }
     f.querySelectorAll('.cf-rapido, .cf-obs, .cf-dentro').forEach(x => an(x, [{ opacity: 1 }, { opacity: 0 }], { duration: ms * .4, delay: atraso }));
@@ -2026,13 +2035,17 @@ function corteReabrir(virar) {
   });
   fSaem.forEach(f => an(f, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(14px)' }], { duration: 240 }));
   an(fFaixa, [{ opacity: 1 }, { opacity: 0 }], { duration: 260 });
-  // o papel da comanda aberta se estende por baixo dos canhotos que chegam e, quando eles encostam, desce de uma vez
-  const H = R.art.h + 12, rec = y => `inset(-12px 0px ${Math.max(0, H - 12 - (y - R.art.y))}px 0px)`, fase2 = 340, total = tudo + fase2;
-  const yIni = A.cab.b + 6, yLin = l0 ? l0.lin.y : R.grupo.y, yFimLin = lf ? lf.lin.b : R.grupo.b;
-  an(art, [{ clipPath: rec(yIni), easing: MOVE.css }, { clipPath: rec(Math.max(yIni, yLin)), offset: tudo / total, easing: 'steps(1, jump-start)' }, { clipPath: rec(yFimLin), offset: tudo / total, easing: MOVE.css }, { clipPath: rec(R.art.b + 12) }], { duration: total, easing: 'linear', fill: 'backwards' });
+  // o papel da comanda aberta já está inteiro por baixo dos canhotos desde o primeiro quadro (sem buraco no lugar da faixa
+  // nem entre os canhotos) e cresce para baixo, sem pausa, até o fim da comanda. As linhas de verdade esperam os canhotos
+  // encostarem; o resto da comanda (Pessoa, pedidos, total, botões) aparece subindo quando eles chegam.
+  const sobe = 380, total = tudo + Math.round(sobe * .6);
+  const yIni = A.cans.length ? A.cans[A.cans.length - 1].can.b : A.cabeca.b;
+  const rec = y => `inset(-12px 0px ${Math.max(0, R.art.b - y)}px 0px)`;
+  an(art, [{ clipPath: rec(Math.max(yIni, l0 ? lf.lin.b : R.grupo.b)) }, { clipPath: rec(R.art.b + 12) }], { duration: total, easing: MOVE.css });
+  $$('#groups-card [data-pes]', v).forEach(x => an(x, [{ opacity: 0 }, { opacity: 0, offset: .999 }, { opacity: 1 }], { duration: tudo, easing: 'linear' }));
   $$('#groups-card > .cu-tit, #groups-card > .dv-col', v).forEach(x => an(x, [{ opacity: 0 }, { opacity: 1 }], { duration: ms * .5, delay: 120 }));
   $$('.cu-ico .i', v).forEach(x => an(x, [{ opacity: 0 }, { opacity: getComputedStyle(x).opacity }], { duration: 260, delay: tudo * .5 }));
-  [...$$('#groups-card > #add-pessoa', v), ...[...art.querySelectorAll('.cm-corpo > *')].filter(x => x.id !== 'groups-card'), ...$$('.fim-acoes', v)].forEach((x, i) => an(x, [{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { duration: fase2, delay: tudo - 40 + Math.min(i, 4) * 30 }));
+  [...$$('#groups-card > #add-pessoa', v), ...[...art.querySelectorAll('.cm-corpo > *')].filter(x => x.id !== 'groups-card'), ...$$('.fim-acoes', v)].forEach((x, i) => an(x, [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: sobe, delay: Math.round(tudo * .6) + Math.min(i, 4) * 30, easing: 'cubic-bezier(.2,.8,.3,1)' }));
   // no quadro em que os canhotos encostam, eles saem de cena: por baixo, as linhas da comanda estão no mesmo lugar
   Promise.allSettled(fim.filter(Boolean).map(a => a.finished)).then(() => { fCans.forEach(f => f.remove()); });
   corteSoltar(corteVez, () => corteAoFim([], total));

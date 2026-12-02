@@ -3,6 +3,14 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.14.4 · 2026-12-01
+
+Animações de fechar e reabrir, revistas quadro a quadro (gravação da tela a cada ~20 ms).
+
+- **Reabrir, o que estava errado:** (1) a faixa do FECHADA sumia e deixava um buraco no papel, com o fundo da tela à vista entre o alto da comanda e os canhotos; (2) os canhotos subiam soltos, com o fundo aparecendo entre eles; (3) a comanda ficava cortada logo depois da última pessoa por um terço de segundo e então o resto (Pessoa, pedidos, total) aparecia de uma vez. Agora o papel da comanda está inteiro por baixo desde o primeiro quadro e cresce para baixo sem pausa; os canhotos se encaixam nas linhas; o resto da comanda sobe no lugar enquanto eles chegam.
+- **Fechar rasga o papel:** cada canhoto gira preso pela ponta direita, a esquerda solta primeiro e o rasgo corre até a direita, um canhoto depois do outro, com um toque curto no celular a cada rasgo. Reabrir faz o mesmo ao contrário.
+- **Fechar sem cruzar:** os pedidos e o total saíam devagar e passavam por cima dos canhotos que cresciam; agora saem antes.
+
 ## 1.14.3 · 2026-12-01
 
 - **Canhotos com borda de picote rasgado**, no lugar da serrilha da 1.14.2 (que, com um canhoto colado no outro, formava uma fileira de losangos, como um zíper). A borda é quase reta, com marcas pequenas e irregulares, e cada emenda tem um perfil só: a borda de baixo de um pedaço e a de cima do seguinte são as duas metades do mesmo rasgo e se encaixam, inclusive entre o alto da comanda e o primeiro canhoto. O perfil nasce de um sorteio com semente (a comanda e a emenda), então não muda quando a tela é refeita. O alto da comanda continua com a serrilha da impressora.
