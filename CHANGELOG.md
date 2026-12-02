@@ -3,6 +3,10 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.14.9 · 2026-12-02
+
+- **Botão do centro na Início:** com a comanda nova já na tela, ele imprimia o papel de novo. O campo "Nome do lugar" sumia logo depois do toque e só voltava depois de cerca de 1 s (a animação toda durava 2,6 s). Agora o papel fica parado, a tela sobe e o campo pisca uma vez, como o item novo (decisão do Bruno). A impressão continua ao abrir o app, na apresentação e na festa.
+
 ## 1.14.8 · 2026-12-02
 
 Animações revistas uma a uma, quadro a quadro (auditoria CF-1). O que estava errado e a causa:

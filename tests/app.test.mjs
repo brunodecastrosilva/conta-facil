@@ -1346,5 +1346,9 @@ test('1.14.8: animações conferidas (CF-1): destaque que não volta, pulso que 
   assert.deepEqual(await p.evaluate(() => [!!document.querySelector('.festa'), !!document.querySelector('#view #cf'), document.querySelector('.kf-toast').hidden]), [true, true, true], 'a festa entra por cima da comanda fechada, sem o aviso de antes');
   assert.ok(await esperar(() => p.evaluate(() => !!document.querySelector('#view .imp')), 2000), 'a Início é desenhada por baixo da festa');
   await p.click('#festa-ok');
+  // 1.14.9: o + da Início não reimprime o papel (o campo sumia por 1 s); o campo "Nome do lugar" pisca uma vez
+  await p.waitForTimeout(800);
+  await p.locator('.kf-nav-bola, #kf-nav-comanda').locator('visible=true').first().click();
+  assert.deepEqual(await p.evaluate(() => [document.querySelector('#view .imp-papel').getAnimations().length, document.querySelector('#ini-local').getAnimations().length]), [0, 1], 'sem reimpressão; o campo pisca');
   semErros(a); await a.fechar();
 });

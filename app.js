@@ -1,6 +1,6 @@
 /* Conta Fácil · motor do app: modelo, contas, Pix, cupons, sincronização e a tela da comanda.
    As outras telas ficam em telas.js; níveis e tampinhas, em jogo.js; moldura, abertura e guia, em casca.js. */
-const VERSAO = '1.14.8';
+const VERSAO = '1.14.9';
 const APP_URL = location.origin + location.pathname;
 
 /* ---------- utilidades ---------- */
@@ -427,6 +427,9 @@ function aplicarSync(R) {
 /* O Kit Fácil cuida do que é comum e não aparece no desenho: sincronização, avaliação, apoio, cópia de segurança,
    Ajustes, janelas e avisos. A abertura (onboarding) e o guia são os do próprio app (abertura em casca.js). */
 const NOVIDADES = [
+  { versao: '1.14.9', itens: [
+    'Na Início, o botão do centro não imprime o papel de novo: o campo do lugar pisca uma vez e fica à mão',
+  ] },
   { versao: '1.14.8', itens: [
     'O carimbo PAGO bate no canhoto e anda junto ao fechar e reabrir a comanda',
     'Fechar a comanda não pisca mais as pessoas em amarelo',

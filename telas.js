@@ -91,12 +91,15 @@ function novaComandaSheet() {
     } });
 }
 // abrir comanda: na Início, o próprio papel da impressora já pede o lugar; a janela só aparece nas outras telas.
-// O campo não ganha foco sozinho (o teclado só abre com o toque da pessoa): a tela sobe e a impressora imprime o papel de novo
+// O campo não ganha foco sozinho (o teclado só abre com o toque da pessoa): a tela sobe e o campo pisca uma vez, como o
+// item novo (Anexo IX, Art. 72). Até a 1.14.8 a impressora imprimia o papel de novo: o campo sumia por cerca de 1 s
+// (2,6 s de animação) logo depois de a pessoa tocar para escrever nele (decisão do Bruno, 02/12/2026).
 function abrirComandaNova() {
   const papel = tab === 'inicio' && !draft.active ? $('#view .imp-papel') : null;
   if (!papel) { novaComandaSheet(); return; }
   closeSheet(true); window.scrollTo({ top: 0, behavior: semMovimento() ? 'auto' : 'smooth' });
-  if (!semMovimento()) { papel.classList.remove('sai'); void papel.offsetWidth; papel.classList.add('sai'); }
+  const campo = $('#ini-local', papel);
+  if (campo && !semMovimento()) campo.animate([{ backgroundColor: '#fff' }, { backgroundColor: 'rgb(246,226,180)', offset: .25 }, { backgroundColor: '#fff' }], { duration: 1200, easing: 'ease-out' });
 }
 /* ---------- Início ---------- */
 let heroVisto = false, iniTurma = '';
