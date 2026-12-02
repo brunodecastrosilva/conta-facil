@@ -3,6 +3,10 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.14.5 · 2026-12-01
+
+- **Comanda fechada:** "Reabrir a comanda" passa para cima e "Salvar no histórico" fica por último, a pedido do Bruno.
+
 ## 1.14.4 · 2026-12-01
 
 Animações de fechar e reabrir, revistas quadro a quadro (gravação da tela a cada ~20 ms).
