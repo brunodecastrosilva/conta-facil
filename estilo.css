@@ -569,3 +569,12 @@ body.kf-com-guia .wrap{padding-bottom:calc(var(--kf-pe-h) + var(--kf-gu-h) + 48p
 .fp-carimbo-pe{top:auto;bottom:14px;right:16px}
 /* na Início, o Excluir da comanda em andamento segue o da comanda: vermelho em contorno */
 #ini-excluir{background:transparent!important;color:#A3291F!important;border:2px solid currentColor;box-shadow:none!important}
+
+/* 1.14.6 · tira das Últimas comandas: a serrilha é recortada no próprio papel (máscara), em cima e embaixo, e a sombra
+   fica no item da lista. Antes, a serrilha eram faixas soltas (::before e ::after) que, com a tira girada, o iPhone
+   desenhava desencontradas do papel: dentes cortados, uma fresta entre os dentes e o papel e as duas fileiras tortas */
+.tiras>li{filter:drop-shadow(0 3px 6px rgba(15,34,25,.14)) drop-shadow(0 10px 16px rgba(15,34,25,.07))}
+.tira{filter:none;margin-bottom:0;padding:calc(12px + var(--zz)) 12px calc(14px + var(--zz));
+  --dente:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/calc(2 * var(--zz)) 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/calc(2 * var(--zz)) 51% repeat-x;
+  -webkit-mask:var(--dente);mask:var(--dente)}
+.tira::before,.tira::after{content:none!important}

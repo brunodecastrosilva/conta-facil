@@ -3,6 +3,10 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.14.6 · 2026-12-02
+
+- **Tiras das Últimas comandas, na Início:** no iPhone, a serrilha aparecia desencontrada do papel (dentes com a ponta cortada, uma fresta clara entre os dentes e o papel, as fileiras tortas). Causa: a serrilha eram faixas soltas desenhadas por cima da tira girada, e o Safari as rasterizava separadas do papel. Agora a serrilha é recortada no próprio papel (máscara), em cima e embaixo, e a sombra fica no item da lista, acompanhando os dentes.
+
 ## 1.14.5 · 2026-12-01
 
 - **Comanda fechada:** "Reabrir a comanda" passa para cima de "Salvar no histórico", e "Excluir comanda" volta ao fim, em contorno vermelho, como na comanda aberta (pedidos do Bruno).
