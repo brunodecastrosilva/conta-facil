@@ -2102,7 +2102,7 @@ function canhotoHTML(d, u, i, c) {
       ${canhotoExtras(d, u, c)}${(() => { const pgH = botoesPagoHTML(u, pg, { semAcerto: true }); return pgH ? `<div class="cf-pg">${pgH}</div>` : ''; })()}</div>` : '';
   // o canhoto é a linha da pessoa na comanda aberta, destacada do papel: mesmo número, nome, valor e seta, no mesmo lugar
   return `<article class="cf-papel cf-can ${pg.estado}" data-can="${u.id}" aria-label="Canhoto de ${esc(u.name)}: ${BRL(pg.devido)}${pg.estado === 'pago' ? ', pago' : ''}">
-    <button type="button" class="cf-topo cf-lin" data-can-abre="${u.id}" aria-expanded="${ab}" aria-label="${esc(u.name)}, ${BRL(pg.devido)}. ${ab ? 'Fechar' : 'Abrir'} o canhoto"><span class="cf-num">${String(i + 1).padStart(2, '0')}</span><span class="cf-nome">${esc(u.name)}</span><span class="cf-vn">${brl(pg.devido)}</span></button>
+    <button type="button" class="cf-topo cf-lin" data-can-abre="${u.id}" aria-expanded="${ab}"><span class="cf-num">${String(i + 1).padStart(2, '0')}</span><span class="cf-nome">${esc(u.name)}</span><span class="cf-vn">${brl(pg.devido)}</span><span class="so-leitor">. Opções do canhoto</span></button>
     <div class="cf-corpo">${obs ? `<div class="cf-obs">${esc(obs)}</div>` : ''}<div class="cf-rapido">${rapido}</div>${dentro}</div></article>`;
 }
 function fechadaHTML(d, c) {

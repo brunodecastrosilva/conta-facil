@@ -1109,7 +1109,7 @@ test('1.12.x: comanda fechada em canhotos: transição, barra de recebido, Ver c
   await p.locator('#cf').waitFor();
   assert.ok(await esperar(() => p.evaluate(() => !corteRodando && !document.querySelector('#cf-palco, #cf-trava, .cf-cola') && document.querySelector('#view').getAnimations({ subtree: true }).filter(a => !a.effect.target.closest('.fechar-btn')).length === 0), 5000), 'a transição termina e não deixa fantasma nem animação presa');
   assert.deepEqual(await p.evaluate(() => { const b = document.querySelector('#cf-reabrir'), r = b.getBoundingClientRect(); return [b.tagName, !!b.querySelector('svg'), r.height >= 44, b.textContent.trim()]; }), ['BUTTON', true, true, 'Reabrir a comanda']);
-  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.cf-can .cf-topo')].map(e => e.textContent.replace(/\s+/g, ' ').trim())), ['01Ana30,00', '02Bruno30,00', '03Carla30,00']);
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.cf-can .cf-topo')].map(e => e.textContent.replace(/\s+/g, ' ').trim())), ['01Ana30,00. Opções do canhoto', '02Bruno30,00. Opções do canhoto', '03Carla30,00. Opções do canhoto']);
   assert.match(await p.textContent('.cf-cabeca .cu-cab'), /CANTINA A|Cantina A/); assert.match(await p.textContent('.cf-faixa'), /FECHADA[\s\S]*Recebido/); assert.equal(await p.locator('.cf-pe #cf-reabrir').count(), 1, 'Reabrir mora no pé, onde ficava Fechar');
   // sem chave Pix de "você", não há Receber com Pix; o canhoto aberto tem Compartilhar e Pagar valor diferente, sem PDF
   await p.click(`${CAN(ana)} [data-can-abre]`); await p.locator(`${CAN(ana)} .cf-dentro`).waitFor();
