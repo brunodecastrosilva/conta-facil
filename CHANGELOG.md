@@ -3,6 +3,10 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.14.3 · 2026-12-01
+
+- **Canhotos com borda de picote rasgado**, no lugar da serrilha da 1.14.2 (que, com um canhoto colado no outro, formava uma fileira de losangos, como um zíper). A borda é quase reta, com marcas pequenas e irregulares, e cada emenda tem um perfil só: a borda de baixo de um pedaço e a de cima do seguinte são as duas metades do mesmo rasgo e se encaixam, inclusive entre o alto da comanda e o primeiro canhoto. O perfil nasce de um sorteio com semente (a comanda e a emenda), então não muda quando a tela é refeita. O alto da comanda continua com a serrilha da impressora.
+
 ## 1.14.2 · 2026-12-01
 
 Comanda fechada fiel à aberta, a pedido do Bruno ("o design original da comanda aberta deve ser preservado na comanda fechada").

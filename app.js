@@ -1,6 +1,6 @@
 /* Conta Fácil · motor do app: modelo, contas, Pix, cupons, sincronização e a tela da comanda.
    As outras telas ficam em telas.js; níveis e tampinhas, em jogo.js; moldura, abertura e guia, em casca.js. */
-const VERSAO = '1.14.2';
+const VERSAO = '1.14.3';
 const APP_URL = location.origin + location.pathname;
 
 /* ---------- utilidades ---------- */
@@ -427,9 +427,9 @@ function aplicarSync(R) {
 /* O Kit Fácil cuida do que é comum e não aparece no desenho: sincronização, avaliação, apoio, cópia de segurança,
    Ajustes, janelas e avisos. A abertura (onboarding) e o guia são os do próprio app (abertura em casca.js). */
 const NOVIDADES = [
-  { versao: '1.14.2', itens: [
+  { versao: '1.14.3', itens: [
     'Comanda fechada com a cara da aberta: cada canhoto é a linha da pessoa destacada do papel, com o mesmo número, nome, valor e seta',
-    'Os canhotos têm a borda serrilhada do papel, como o alto da comanda, e todos os botões deles são iguais',
+    'Os canhotos se separam pelo picote rasgado, e as duas metades de cada rasgo se encaixam; todos os botões deles são iguais',
     '"Reabrir a comanda" fica no pé, onde ficava "Fechar comanda"',
   ] },
   { versao: '1.14.0', itens: [
@@ -1989,9 +1989,8 @@ function corteFechar(virar) {
     if (a) { an(b.el.querySelector('.cf-num'), [{ transform: de(a.n, b.n) }, { transform: 'none' }], o); an(b.el.querySelector('.cf-nome'), [{ transform: de(a.nome, b.nome) }, { transform: 'none' }], o);
       an(b.el.querySelector('.cf-vn'), [{ transform: `translate(${a.v.r - b.v.r}px, ${a.v.y - b.v.y - dy}px)` }, { transform: 'none' }], o); }
     b.el.querySelectorAll('.cf-rapido, .cf-obs, .cf-dentro').forEach(x => an(x, [{ opacity: 0 }, { opacity: 1 }], { duration: ms * .5, delay: atraso + ms * .35 }));
-    // o papel se destaca: a sombra e as bordas serrilhadas aparecem enquanto o canhoto anda
+    // o papel se destaca: a sombra aparece enquanto o canhoto anda
     an(b.el, [{ filter: 'drop-shadow(0 0 0 rgba(0,0,0,0))' }, { filter: 'drop-shadow(0 2px 5px rgba(0,0,0,.13))' }], o);
-    ['::before', '::after'].forEach(pe => an(b.el, [{ opacity: 0 }, { opacity: 1 }], { ...o, pseudoElement: pe }));
   });
   an(cola, [{ opacity: 1 }, { opacity: 0 }], { duration: 260 });
   an(fGrupo, [{ opacity: 1 }, { opacity: 0 }], { duration: 220 });
@@ -2024,7 +2023,6 @@ function corteReabrir(virar) {
       an(f.querySelector('.cf-vn'), [{ transform: 'none' }, { transform: `translate(${b.v.r - a.v.r}px, ${b.v.y - a.v.y - dy}px)` }], o); }
     f.querySelectorAll('.cf-rapido, .cf-obs, .cf-dentro').forEach(x => an(x, [{ opacity: 1 }, { opacity: 0 }], { duration: ms * .4, delay: atraso }));
     an(f, [{ filter: 'drop-shadow(0 2px 5px rgba(0,0,0,.13))' }, { filter: 'drop-shadow(0 0 0 rgba(0,0,0,0))' }], o);
-    ['::before', '::after'].forEach(pe => an(f, [{ opacity: 1 }, { opacity: 0 }], { ...o, pseudoElement: pe }));
   });
   fSaem.forEach(f => an(f, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(14px)' }], { duration: 240 }));
   an(fFaixa, [{ opacity: 1 }, { opacity: 0 }], { duration: 260 });
@@ -2088,6 +2086,34 @@ function nomeComLapis(txt, attr = '') {
   const t = String(txt), k = t.lastIndexOf(' ');
   return `${esc(t.slice(0, k + 1))}<span class="cu-fim">${esc(t.slice(k + 1))}\u00a0<span class="cu-ico"${attr}>${I.edit}</span></span>`;
 }
+// papel rasgado no picote: cada emenda entre dois pedaços tem um perfil só, quase reto, com marcas pequenas e irregulares.
+// O pedaço de cima usa o perfil na borda de baixo e o de baixo, na borda de cima: as duas metades se encaixam.
+// O perfil nasce de um sorteio com semente (a comanda e a emenda), então não muda quando a tela é refeita.
+const RASGO = { pontos: 56, amp: 3 };
+function rasgoPerfil(semente, k) {
+  let h = 2166136261; for (const ch of `${semente}|${k}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  const rnd = () => (h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909), ((h >>>= 0) % 10000) / 10000);
+  const { pontos: n, amp: A } = RASGO, y = []; let v = 0, prox = 3 + Math.floor(rnd() * 6);
+  for (let i = 0; i <= n; i++) {
+    v = Math.max(-1.1, Math.min(1.1, v * .6 + (rnd() - .5) * 1.1)); // fibra: oscila pouco em volta da linha do picote
+    let a = v; if (i === prox) { a += (rnd() < .5 ? -1 : 1) * (1.6 + rnd() * .8); prox = i + 4 + Math.floor(rnd() * 7); } // o furo do picote deixa uma marca
+    y.push(Math.max(-A, Math.min(A, a)));
+  }
+  return y;
+}
+const rasgoX = i => +(i / RASGO.pontos * 100).toFixed(3);
+const rasgoPx = v => +v.toFixed(2);
+// forma do pedaço (no ::before, que passa 3 px da caixa em cima e embaixo): a borda de cima segue a emenda k, a de baixo a emenda k + 1
+function rasgoPedaco(semente, k) {
+  const A = RASGO.amp, cima = rasgoPerfil(semente, k), baixo = rasgoPerfil(semente, k + 1);
+  const pts = cima.map((v, i) => `${rasgoX(i)}% ${rasgoPx(A + v)}px`).concat(baixo.map((v, i) => [i, v]).reverse().map(([i, v]) => `${rasgoX(i)}% calc(100% - ${rasgoPx(A - v)}px)`));
+  return `polygon(${pts.join(',')})`;
+}
+// borda de baixo do preâmbulo: uma tira de 7 px que entra 1 px no papel (sem fresta entre os dois) e termina na emenda 0
+function rasgoPe(semente) {
+  const A = RASGO.amp, b = rasgoPerfil(semente, 0);
+  return `polygon(0% 0px,100% 0px,${b.map((v, i) => [i, v]).reverse().map(([i, v]) => `${rasgoX(i)}% ${rasgoPx(A + v + 1)}px`).join(',')})`;
+}
 function canhotoHTML(d, u, i, c) {
   const pg = contaPaga(d, u, c), ab = canAberto === u.id, brl = v => BRL(v).replace('R$', '').trim();
   const obs = [u.members.length > 1 ? 'cupom compartilhado' : '', cupomSaiu(d, u) ? 'saiu da mesa' : '',
@@ -2101,7 +2127,7 @@ function canhotoHTML(d, u, i, c) {
       <div class="cf-acoes"><button type="button" class="btn small" data-can-cupom>${I.file}Ver cupom</button>${pix ? `<button type="button" class="btn small" data-can-pix>${I.qr}Receber com Pix</button>` : ''}</div>
       ${canhotoExtras(d, u, c)}${(() => { const pgH = botoesPagoHTML(u, pg, { semAcerto: true }); return pgH ? `<div class="cf-pg">${pgH}</div>` : ''; })()}</div>` : '';
   // o canhoto é a linha da pessoa na comanda aberta, destacada do papel: mesmo número, nome, valor e seta, no mesmo lugar
-  return `<article class="cf-papel cf-can ${pg.estado}" data-can="${u.id}" aria-label="Canhoto de ${esc(u.name)}: ${BRL(pg.devido)}${pg.estado === 'pago' ? ', pago' : ''}">
+  return `<article class="cf-papel cf-can ${pg.estado}" data-can="${u.id}" style="--rasgo:${rasgoPedaco(d.id || d.createdAt || 'cf', i)}" aria-label="Canhoto de ${esc(u.name)}: ${BRL(pg.devido)}${pg.estado === 'pago' ? ', pago' : ''}">
     <button type="button" class="cf-topo cf-lin" data-can-abre="${u.id}" aria-expanded="${ab}"><span class="cf-num">${String(i + 1).padStart(2, '0')}</span><span class="cf-nome">${esc(u.name)}</span><span class="cf-vn">${brl(pg.devido)}</span><span class="so-leitor">. Opções do canhoto</span></button>
     <div class="cf-corpo">${obs ? `<div class="cf-obs">${esc(obs)}</div>` : ''}<div class="cf-rapido">${rapido}</div>${dentro}</div></article>`;
 }
@@ -2113,7 +2139,7 @@ function fechadaHTML(d, c) {
     ${d.isExample ? `<div class="banner ex-banner"><span><b>Comanda de exemplo</b></span><span class="grp"><button class="btn small ghost" id="ex-guide">Guia</button><button class="btn small ghost" id="clear-example">Sair</button></span></div>` : ''}
     ${d.savedAt ? `<div class="banner"><span>Esta comanda já está no histórico. As alterações são guardadas quando você salvar de novo.</span><button class="btn small ghost" id="new-bill-top">Encerrar edição</button></div>` : ''}
     <div class="cf" id="cf">
-      <article class="cmd-una cf-cabeca" aria-label="Comanda fechada">
+      <article class="cmd-una cf-cabeca" style="--rasgo-pe:${rasgoPe(d.id || d.createdAt || 'cf')}" aria-label="Comanda fechada">
         <header class="cu-cab">
           <div class="cu-local"><span class="cu-nome ${d.place ? '' : 'vazio'}">${nomeComLapis(d.place || 'Comanda', ' aria-hidden="true"')}</span>
             <span class="cu-quando">${fmtDateTime(d.createdAt)}</span></div>
