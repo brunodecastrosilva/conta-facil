@@ -225,12 +225,15 @@ function sorteioSheet() {
 /* ---------- festa de fechamento ---------- */
 let festaAberta = false;
 const confete = (caixa, n) => KitFacil.jogo.confete(caixa, n);
-// antes = estado do jogo antes de salvar; bill = a comanda salva
-function festa(bill, antes, { desfazer } = {}) {
+// antes = estado do jogo antes de salvar; bill = a comanda salva; cobriu = o que trocar por baixo quando a festa já cobre a tela
+function festa(bill, antes, { desfazer, cobriu } = {}) {
   if (!jogoLigado()) return false;
   const s = jogoEstado(), novas = jogoConferir({ silencioso: true }), ganho = s.xp - antes.xp, subiu = s.nivel > antes.nivel;
   const raiz = $('#festa'); if (!raiz) return false;
   festaAberta = true;
+  // o aviso de antes (por exemplo, "Diego: pago R$ 15,40. Desfazer") não fica por cima da festa: o Desfazer dele mexeria
+  // na comanda que acabou de ir para o histórico. O Kit não tem como dispensar o aviso; ele só é escondido.
+  const aviso = $('.kf-toast'); if (aviso) aviso.hidden = true;
   const de = antes.prox ? antes.prox.pct : 100, para = subiu ? 100 : (s.prox ? s.prox.pct : 100);
   raiz.innerHTML = `<div class="festa" data-kf-tela-cheia role="dialog" aria-modal="true" aria-labelledby="festa-t"><div class="festa-in">
       <div class="imp festa-imp" aria-hidden="true"><div class="imp-boca"></div><div class="imp-saida"><div class="papel imp-papel sai"><span class="mono fp-marca">CONTA FÁCIL</span><span class="mono fp-local">${esc(bill.place || 'Comanda')}</span><span class="fp-linha"></span><span class="mono ab-l fp-gente"><span>${plural(bill.people.length, 'pessoa', 'pessoas')}</span><span>${esc(fmtDia(bill.closedAt || Date.now()))}</span></span><span class="mono fp-tot"><span>TOTAL</span><span>${BRL(bill.total)}</span></span><span class="fp-carimbo fp-carimbo-pe">SALVA</span></div></div></div>
@@ -241,8 +244,10 @@ function festa(bill, antes, { desfazer } = {}) {
       <div class="festa-acoes"><button type="button" class="btn ambar bloco" id="festa-ok">Concluir</button>${desfazer ? `<button type="button" class="btn link" id="festa-des">Desfazer e voltar à comanda</button>` : ''}</div>
     </div></div>`;
   const cx = $('.festa', raiz), ant = document.activeElement;
+  let trocar = cobriu || null; const trocou = () => { const f = trocar; trocar = null; f && f(); };
+  if (trocar) { if (semMovimento()) trocou(); else setTimeout(trocou, MOVE.ms); }
   // a festa fecha clareando, no relógio do app
-  const fechar = () => { if (!festaAberta) return; festaAberta = false; document.removeEventListener('keydown', tecla, true); cx.classList.add('sai'); cx.style.pointerEvents = 'none'; setTimeout(() => { if (cx.isConnected && !festaAberta) raiz.innerHTML = ''; }, semMovimento() ? 0 : MOVE.ms); try { ant && ant.focus && ant.focus({ preventScroll: true }); } catch {} };
+  const fechar = () => { if (!festaAberta) return; trocou(); festaAberta = false; document.removeEventListener('keydown', tecla, true); cx.classList.add('sai'); cx.style.pointerEvents = 'none'; setTimeout(() => { if (cx.isConnected && !festaAberta) raiz.innerHTML = ''; }, semMovimento() ? 0 : MOVE.ms); try { ant && ant.focus && ant.focus({ preventScroll: true }); } catch {} };
   const tecla = e => { if (e.key === 'Escape') { e.preventDefault(); fechar(); }
     if (e.key === 'Tab') { const f = $$('button', cx); if (!f.length) return; const i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } };
   document.addEventListener('keydown', tecla, true);

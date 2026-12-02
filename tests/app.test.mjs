@@ -1303,3 +1303,48 @@ test('1.13.0: contas por sorteio: em 3.000 comandas a soma por pessoa é o total
   assert.deepEqual(falhas, {});
   await a.fechar();
 });
+
+test('1.14.8: animações conferidas (CF-1): destaque que não volta, pulso que para, carimbo PAGO que bate e anda, festa que cobre antes da troca', async () => {
+  const a = await aparelho(amb, { viewport: { width: 390, height: 844 } }); const p = a.page;
+  await p.locator('#view .imp').waitFor();
+  await p.evaluate(() => { window.__batidas = 0; document.addEventListener('animationstart', e => { if (e.animationName === 'pulso-bt') window.__batidas++; });
+    const d = blankDraft(); d.place = 'Cantina A'; d.people = ['Ana', 'Bruno', 'Carla'].map(newPerson);
+    d.items = [{ id: newId(), o: 1, name: 'Pizza', qty: 1, price: 4500, fq: 0, mode: 'equal', lk: true, a: Object.fromEntries(d.people.map(x => [x.id, 1])) }];
+    d.active = true; draft = d; tab = 'comanda'; saveDraft(); render(); });
+  await p.waitForTimeout(700);
+  // o valor de todos muda: as linhas piscam uma vez e o "pula" sai no fim; fechar a comanda não pisca de novo
+  await p.evaluate(() => { draft.items[0].price = 6000; commit({ anchor: false }); });
+  assert.equal(await p.locator('#view .dv-lin.pula').count(), 3, 'quem mudou de valor pisca');
+  assert.ok(await esperar(() => p.evaluate(() => !document.querySelector('.dv-lin.pula')), 3000), 'o destaque sai da linha quando termina');
+  // o pulso de "Fechar comanda": duas batidas e para (WCAG 2.2.2); redesenhar a tela não bate de novo
+  const batidas = () => p.evaluate(() => window.__batidas);
+  await p.waitForTimeout(6000);
+  assert.equal(await batidas(), 2, 'duas batidas e para');
+  await p.evaluate(() => render()); await p.waitForTimeout(3500);
+  assert.equal(await batidas(), 2, 'redesenhar não recomeça o pulso');
+  await p.evaluate(() => { window.__dvPula = 0; document.addEventListener('animationstart', e => { if (e.animationName === 'dvPula') window.__dvPula++; }); });
+  await p.click('#fechar-cmd'); await p.locator('#cf').waitFor();
+  assert.ok(await esperar(() => p.evaluate(() => !corteRodando)), 'o corte termina');
+  assert.equal(await p.evaluate(() => window.__dvPula), 0, 'fechar a comanda não pisca as pessoas');
+  // marcar como pago: o carimbo bate (cresce e assenta), em vez de aparecer de estalo
+  const ana = await p.evaluate(() => draft.people[0].id);
+  await p.click(`[data-can="${ana}"] [data-can-pago="marcar"]`);
+  const anim = await p.evaluate(id => document.querySelector(`[data-can="${id}"] .cf-pago`).getAnimations().map(x => x.effect.getKeyframes()[0].transform), ana);
+  assert.equal(anim.length, 1, 'o carimbo PAGO tem movimento'); assert.match(anim[0], /scale\(2\.2\)/);
+  // reabrir: o carimbo anda do canhoto até a linha, sem sumir; no fim, a linha tem o selo no mesmo lugar em que ele parou
+  await p.waitForTimeout(800);
+  await p.evaluate(() => { window.__selo = []; let on = true; const f = () => { const s = document.querySelector('#cf-palco .cf-pago') || document.querySelector('#view .dv-selo') || document.querySelector('#view .cf-pago'); if (s && getComputedStyle(s).visibility !== 'hidden') { const r = s.getBoundingClientRect(); __selo.push([r.left + r.width / 2, r.top + r.height / 2]); } else __selo.push(null); if (on) requestAnimationFrame(f); }; requestAnimationFrame(f); setTimeout(() => on = false, 2200); });
+  await p.locator('button:has-text("Reabrir a comanda")').click();
+  await p.waitForTimeout(2400);
+  const selo = (await p.evaluate(() => window.__selo)).slice(2);
+  assert.ok(selo.every(Boolean), 'o carimbo está na tela em todos os quadros');
+  for (let i = 1; i < selo.length; i++) assert.ok(Math.hypot(selo[i][0] - selo[i - 1][0], selo[i][1] - selo[i - 1][1]) < 30, `o carimbo não salta (quadro ${i})`);
+  // festa: o aviso de antes some; a Início só é desenhada quando a festa já cobre a tela
+  await p.click('#fechar-cmd'); assert.ok(await esperar(() => p.evaluate(() => !corteRodando)));
+  await p.evaluate(() => { draft.people.forEach(x => marcarPago(draft, [x.id], true, compute(draft))); commit({ anchor: false }); KitFacil.avisar('Teste', { label: 'Desfazer', run() {} }); });
+  await p.click('#cf-salvar');
+  assert.deepEqual(await p.evaluate(() => [!!document.querySelector('.festa'), !!document.querySelector('#view #cf'), document.querySelector('.kf-toast').hidden]), [true, true, true], 'a festa entra por cima da comanda fechada, sem o aviso de antes');
+  assert.ok(await esperar(() => p.evaluate(() => !!document.querySelector('#view .imp')), 2000), 'a Início é desenhada por baixo da festa');
+  await p.click('#festa-ok');
+  semErros(a); await a.fechar();
+});

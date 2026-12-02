@@ -1,6 +1,6 @@
 /* Conta Fácil · motor do app: modelo, contas, Pix, cupons, sincronização e a tela da comanda.
    As outras telas ficam em telas.js; níveis e tampinhas, em jogo.js; moldura, abertura e guia, em casca.js. */
-const VERSAO = '1.14.7';
+const VERSAO = '1.14.8';
 const APP_URL = location.origin + location.pathname;
 
 /* ---------- utilidades ---------- */
@@ -427,6 +427,12 @@ function aplicarSync(R) {
 /* O Kit Fácil cuida do que é comum e não aparece no desenho: sincronização, avaliação, apoio, cópia de segurança,
    Ajustes, janelas e avisos. A abertura (onboarding) e o guia são os do próprio app (abertura em casca.js). */
 const NOVIDADES = [
+  { versao: '1.14.8', itens: [
+    'O carimbo PAGO bate no canhoto e anda junto ao fechar e reabrir a comanda',
+    'Fechar a comanda não pisca mais as pessoas em amarelo',
+    'O botão Fechar comanda pulsa duas vezes e para',
+    'A festa de fechamento entra por cima da comanda, sem a Início aparecendo através dela',
+  ] },
   { versao: '1.14.7', itens: [
     'A comanda sai de dentro da fenda da impressora, e não mais da borda de baixo dela',
   ] },
@@ -1672,10 +1678,15 @@ function alternarPago(u, modo) {
   const antesX = { custom: { ...(d.custom || {}) }, cover: { ...(d.cover || {}) }, saiu: { ...(d.saiu || {}) } };
   const desfazer = { label: 'Desfazer', run: () => { d.pagos = antes; Object.assign(d, antesX); commit({ anchor: false }); } };
   if (modo === 'desmarcar') { marcarPago(d, u.members, false, c); commit({ anchor: false }); KitFacil.avisar(`${u.name}: pagamento desmarcado.`, desfazer); return; }
-  marcarPago(d, u.members, true, c); commit({ anchor: false });
+  marcarPago(d, u.members, true, c); commit({ anchor: false }); carimbarPago(u.id);
   if (modo === 'acertar') { KitFacil.avisar(p.estado === 'troco' ? `${u.name}: troco de ${BRL(p.troco)} devolvido.` : `${u.name}: diferença de ${BRL(p.falta)} recebida.`, desfazer); return; }
   const abertos = c.openItems.length + c.unassigned.length;
   KitFacil.avisar(`${u.name}: pago ${BRL(p.falta)}.${abertos ? ' Ainda há itens sem divisão: a conta pode mudar.' : ''}`, desfazer);
+}
+// o carimbo PAGO bate no canhoto, como o FECHADA e o da festa (antes aparecia de estalo no lugar do botão)
+function carimbarPago(uid) {
+  if (MV().off) return;
+  $(`#view [data-can="${CSS.escape(uid)}"] .cf-pago`)?.animate([{ opacity: 0, transform: `rotate(${SELO.canhoto}deg) scale(2.2)` }, { opacity: 1, transform: `rotate(${SELO.canhoto}deg) scale(1)` }], { duration: 400, easing: 'cubic-bezier(.34,1.56,.64,1)' });
 }
 // botões de pagamento de um canhoto, conforme a situação (só existem com a comanda fechada)
 function botoesPagoHTML(u, p, { semAcerto = false } = {}) {
@@ -1975,8 +1986,13 @@ function corteSoltar(vez, depois) {
     const t = document.timeline.currentTime; anims.forEach(a => { try { a.startTime = t; } catch {} }); depois && depois(); };
   requestAnimationFrame(q);
 }
-const medirLinhas = () => $$('#view #groups-card [data-pes]').map(det => { const s = det.querySelector('summary'); return { id: det.dataset.pes, lin: caixa(s), n: caixa(s.querySelector('.dv-n')), nome: caixa(s.querySelector('.dv-nome > span')), v: caixa(s.querySelector('.dv-v')) }; });
-const medirCanhotos = raiz => $$('.cf-can', raiz).map(el => ({ id: el.dataset.can, el, can: caixa(el), n: caixa(el.querySelector('.cf-num')), nome: caixa(el.querySelector('.cf-nome')), v: caixa(el.querySelector('.cf-vn')) }));
+const medirLinhas = () => $$('#view #groups-card [data-pes]').map(det => { const s = det.querySelector('summary'), selo = s.querySelector('.dv-selo'); return { id: det.dataset.pes, lin: caixa(s), n: caixa(s.querySelector('.dv-n')), nome: caixa(s.querySelector('.dv-nome > span')), v: caixa(s.querySelector('.dv-v')), selo: selo && caixa(selo) }; });
+/* o carimbo PAGO anda entre a linha da comanda aberta (.dv-selo, ao lado do nome) e o canhoto (.cf-pago, abaixo do nome),
+   como o número, o nome e o valor: antes ele sumia num lugar e aparecia de estalo no outro. Os dois são girados e de
+   tamanhos diferentes: a conta é pelo centro, e o tamanho e o giro vão junto. dy: o quanto o canhoto em volta já anda. */
+const SELO = { linha: -8, canhoto: -4 };
+const seloEntre = (de, para, dy) => `translate(${(de.x + de.w / 2) - (para.x + para.w / 2)}px, ${(de.y + de.h / 2) - (para.y + para.h / 2) - dy}px) rotate(${SELO.linha}deg) scale(${(de.h / para.h).toFixed(3)})`;
+const medirCanhotos = raiz => $$('.cf-can', raiz).map(el => { const selo = el.querySelector('.cf-rapido > .cf-pago'); return { id: el.dataset.can, el, can: caixa(el), n: caixa(el.querySelector('.cf-num')), nome: caixa(el.querySelector('.cf-nome')), v: caixa(el.querySelector('.cf-vn')), selo: selo && caixa(selo) }; });
 function corteFechar(virar) {
   const { ms, passo } = CORTE, v = $('#view');
   // antes: onde está cada coisa na comanda aberta, e as cópias do que vai sair
@@ -2002,7 +2018,10 @@ function corteFechar(virar) {
     an(b.el, [{ rotate: '0deg', transformOrigin: '100% 0%' }, { rotate: '-1.4deg', transformOrigin: '100% 0%', offset: .25 }, { rotate: '0deg', transformOrigin: '100% 0%', offset: .6 }, { rotate: '0deg', transformOrigin: '100% 0%' }], { ...o, easing: 'cubic-bezier(.3,0,.3,1)' });
     if (a) { an(b.el.querySelector('.cf-num'), [{ transform: de(a.n, b.n) }, { transform: 'none' }], o); an(b.el.querySelector('.cf-nome'), [{ transform: de(a.nome, b.nome) }, { transform: 'none' }], o);
       an(b.el.querySelector('.cf-vn'), [{ transform: `translate(${a.v.r - b.v.r}px, ${a.v.y - b.v.y - dy}px)` }, { transform: 'none' }], o); }
-    b.el.querySelectorAll('.cf-rapido, .cf-obs, .cf-dentro').forEach(x => an(x, [{ opacity: 0 }, { opacity: 1 }], { duration: ms * .5, delay: atraso + ms * .35 }));
+    const selo = a && a.selo && b.selo && b.el.querySelector('.cf-rapido > .cf-pago');
+    if (selo) { fGrupo.querySelector(`[data-pes="${CSS.escape(b.id)}"] .dv-selo`)?.style.setProperty('visibility', 'hidden');
+      an(selo, [{ transform: seloEntre(a.selo, b.selo, dy) }, { transform: `rotate(${SELO.canhoto}deg)` }], o); }
+    b.el.querySelectorAll('.cf-rapido, .cf-obs, .cf-dentro').forEach(x => { if (!(selo && x.contains(selo))) an(x, [{ opacity: 0 }, { opacity: 1 }], { duration: ms * .5, delay: atraso + ms * .35 }); });
     // o papel se destaca: a sombra aparece enquanto o canhoto anda
     an(b.el, [{ filter: 'drop-shadow(0 0 0 rgba(0,0,0,0))' }, { filter: 'drop-shadow(0 2px 5px rgba(0,0,0,.13))' }], o);
   });
@@ -2039,7 +2058,9 @@ function corteReabrir(virar) {
     an(f, [{ rotate: '0deg', transformOrigin: '100% 0%' }, { rotate: '0deg', transformOrigin: '100% 0%', offset: .4 }, { rotate: '-1.4deg', transformOrigin: '100% 0%', offset: .75 }, { rotate: '0deg', transformOrigin: '100% 0%' }], { ...o, easing: 'cubic-bezier(.3,0,.3,1)' });
     if (b) { an(f.querySelector('.cf-num'), [{ transform: 'none' }, { transform: ate(b.n, a.n) }], o); an(f.querySelector('.cf-nome'), [{ transform: 'none' }, { transform: ate(b.nome, a.nome) }], o);
       an(f.querySelector('.cf-vn'), [{ transform: 'none' }, { transform: `translate(${b.v.r - a.v.r}px, ${b.v.y - a.v.y - dy}px)` }], o); }
-    f.querySelectorAll('.cf-rapido, .cf-obs, .cf-dentro').forEach(x => an(x, [{ opacity: 1 }, { opacity: 0 }], { duration: ms * .4, delay: atraso }));
+    const selo = b && b.selo && a.selo && f.querySelector('.cf-rapido > .cf-pago');
+    if (selo) an(selo, [{ transform: `rotate(${SELO.canhoto}deg)` }, { transform: seloEntre(b.selo, a.selo, dy) }], o);
+    f.querySelectorAll('.cf-rapido, .cf-obs, .cf-dentro').forEach(x => { if (!(selo && x.contains(selo))) an(x, [{ opacity: 1 }, { opacity: 0 }], { duration: ms * .4, delay: atraso }); });
     an(f, [{ filter: 'drop-shadow(0 2px 5px rgba(0,0,0,.13))' }, { filter: 'drop-shadow(0 0 0 rgba(0,0,0,0))' }], o);
   });
   fSaem.forEach(f => an(f, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(14px)' }], { duration: 240 }));
@@ -2066,18 +2087,22 @@ function corteAoFim(fim, ms) {
   setTimeout(acabar, ms + 120);
 }
 /* "Fechar comanda" (com a comanda pronta para fechar) e "Salvar no histórico" (com tudo recebido) chamam a atenção com a
-   mesma animação, o pulso: o botão respira e solta dois anéis mostarda, como batida de coração. O intervalo entre uma
-   batida e outra muda a cada vez, para não parecer relógio. Parado com movimento reduzido ou com a aba escondida. */
-const pulsos = {};
+   mesma animação, o pulso: o botão respira e solta dois anéis mostarda, como batida de coração. São duas batidas e
+   para: o movimento termina antes de 5 s (WCAG 2.2.2, Pausar, parar, ocultar); antes batia sem fim, a cada 2,4 a 4,2 s,
+   enquanto a pessoa lia e mexia na comanda. Parado com movimento reduzido ou com a aba escondida. */
+const pulsos = {}, pulsou = {}, PULSO = { fechar: '#view #fechar-cmd', salvar: '#view #cf-salvar[data-pulso]' };
+// pulsou: a comanda em que o botão já bateu; redesenhar a tela não bate de novo, e a batida que falta acha o botão novo
 function pulsarBotao(qual, btn) {
-  clearTimeout(pulsos[qual]); pulsos[qual] = 0;
-  if (!btn || MV().off) return;
-  btn.classList.add('pulso');
-  for (let i = 0; i < 2; i++) { const a = document.createElement('span'); a.className = 'pulso-anel' + (i ? ' p2' : ''); a.setAttribute('aria-hidden', 'true'); btn.prepend(a); }
+  if (!btn) { clearTimeout(pulsos[qual]); pulsos[qual] = 0; pulsou[qual] = null; return; }
+  if (MV().off) return;
+  if (!btn.classList.contains('pulso')) { btn.classList.add('pulso'); for (let i = 0; i < 2; i++) { const a = document.createElement('span'); a.className = 'pulso-anel' + (i ? ' p2' : ''); a.setAttribute('aria-hidden', 'true'); btn.prepend(a); } }
+  if (pulsou[qual] === draft.id) return;
+  clearTimeout(pulsos[qual]); pulsou[qual] = draft.id;
+  let batidas = 2;
   const bater = () => {
-    if (!btn.isConnected) { pulsos[qual] = 0; return; }
-    if (!document.hidden) { btn.classList.remove('bate'); void btn.offsetWidth; btn.classList.add('bate'); }
-    pulsos[qual] = setTimeout(bater, 2400 + Math.random() * 1800);
+    const b = $(PULSO[qual]); if (!b || !b.classList.contains('pulso')) { pulsos[qual] = 0; return; }
+    if (!document.hidden) { b.classList.remove('bate'); void b.offsetWidth; b.classList.add('bate'); batidas--; }
+    pulsos[qual] = batidas > 0 ? setTimeout(bater, 2400) : 0;
   };
   pulsos[qual] = setTimeout(bater, 900);
 }
@@ -2407,6 +2432,10 @@ const viewComanda = {
     });
   },
 };
+/* O destaque de valor que mudou ("pula") sai da linha assim que termina. Antes ficava na classe até o próximo
+   redesenho: qualquer cópia da linha (o corte de fechar, o fantasma de uma janela) reiniciava o destaque, e fechar a
+   comanda piscava em mostarda todas as pessoas cujo valor tinha mudado no último lançamento. */
+document.addEventListener('animationend', e => { if (e.animationName === 'dvPula' || e.animationName === 'mcPula') e.target.classList.remove('pula'); });
 
 // quem passa a não pagar perde o valor personalizado e o "quem cobre a diferença"
 function dropCustom(d, pid) {
@@ -2600,12 +2629,16 @@ function saveBill(opts = {}) {
   store.saveCatalog(); store.saveBill(bill);
   pending = {};
   draft = blankDraft(); tab = 'inicio';
-  saveDraft(); render(); window.scrollTo({ top: 0 });
+  saveDraft();
+  // com festa, a Início só é desenhada quando a festa já cobre a tela: antes, as duas entravam juntas e, por 600 ms, a
+  // Início (que entra do zero) aparecia através da festa (que também entra do zero), com um quadro vazio no começo
+  const irInicio = () => { render(); window.scrollTo({ top: 0 }); };
   const desfazer = () => {
     bills = antes.bills; catalog = antes.catalog; draft = antes.draft; draft.savedAt = firstSave ? null : draft.savedAt; tab = 'comanda';
     jogoMemo.chave = ''; store.saveBill(); store.saveCatalog(); saveDraft(); render(); window.scrollTo({ top: 0 });
   };
-  if (firstSave && festa(bill, jogoAntes, { desfazer })) return;
+  if (firstSave && festa(bill, jogoAntes, { desfazer, cobriu: irInicio })) return;
+  irInicio();
   KitFacil.avisar(firstSave ? 'Comanda salva no histórico.' : 'Comanda atualizada no histórico.', { label: 'Desfazer', run: desfazer });
 }
 

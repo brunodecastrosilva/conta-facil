@@ -3,6 +3,16 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.14.8 · 2026-12-02
+
+Animações revistas uma a uma, quadro a quadro (auditoria CF-1). O que estava errado e a causa:
+
+- **Fechar a comanda piscava as pessoas em amarelo.** O destaque de "valor que mudou" ficava preso na linha depois de tocar uma vez; o corte de fechar copia as linhas e a cópia tocava o destaque de novo, sem nada ter mudado. Agora o destaque sai da linha assim que termina.
+- **"Fechar comanda" e "Salvar no histórico" pulsavam sem parar**, a cada 2,4 a 4,2 s, enquanto a pessoa lia e mexia na comanda (e recomeçavam a cada toque). Movimento que começa sozinho e dura mais de 5 s precisa de um jeito de parar (WCAG 2.2.2). Agora são duas batidas, uma vez por comanda.
+- **O carimbo PAGO aparecia de estalo** no lugar do botão "Marcar como pago", e ao fechar e reabrir sumia de um lugar e reaparecia no outro meio segundo depois. Agora ele bate no canhoto, como o FECHADA, e anda entre a linha da pessoa e o canhoto junto com o número, o nome e o valor.
+- **A festa de fechamento e a Início entravam juntas:** por 600 ms a Início, ainda surgindo, aparecia através da festa (o "Onde vai ser hoje?" por cima do "Conta fechada"), com um quadro vazio no começo. Agora a festa cobre a comanda fechada e só então a Início é desenhada por baixo.
+- **O aviso "pago … Desfazer" ficava por cima da festa**, e o Desfazer dele mexeria na comanda que já tinha ido para o histórico. Agora a festa esconde o aviso de antes.
+
 ## 1.14.7 · 2026-12-02
 
 - **Impressora da Início (e da apresentação e da festa):** o papel começava na borda de baixo da fenda, como se estivesse colado na frente da impressora. Causa: a margem de cima do papel (7 px) somava com a margem negativa da saída, e uma sombra de 16 px escondia o resto. Agora o papel começa na borda de cima da fenda e atravessa a abertura inteira, com a sombra só no trecho que ainda está dentro dela; ao imprimir, o texto sai de dentro da fenda.
