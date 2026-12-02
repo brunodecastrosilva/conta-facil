@@ -1,6 +1,6 @@
 /* Conta Fácil · motor do app: modelo, contas, Pix, cupons, sincronização e a tela da comanda.
    As outras telas ficam em telas.js; níveis e tampinhas, em jogo.js; moldura, abertura e guia, em casca.js. */
-const VERSAO = '1.14.0';
+const VERSAO = '1.14.1';
 const APP_URL = location.origin + location.pathname;
 
 /* ---------- utilidades ---------- */
@@ -427,6 +427,11 @@ function aplicarSync(R) {
 /* O Kit Fácil cuida do que é comum e não aparece no desenho: sincronização, avaliação, apoio, cópia de segurança,
    Ajustes, janelas e avisos. A abertura (onboarding) e o guia são os do próprio app (abertura em casca.js). */
 const NOVIDADES = [
+  { versao: '1.14.1', itens: [
+    'Comanda fechada mais limpa: o carimbo FECHADA e o recebido dividem a mesma faixa, e os valores ficam numa coluna só',
+    '"Reabrir a comanda" foi para o pé, onde ficava "Fechar comanda"',
+    '"Marcar como pago" virou o espaço tracejado onde o carimbo PAGO cai',
+  ] },
   { versao: '1.14.0', itens: [
     'Quem está na mesa: você e quem você já cadastrou entram com um toque',
     'No Histórico, ver os gastos de outra pessoa não troca mais quem é você no app',
@@ -1992,9 +1997,8 @@ function corteFechar(virar) {
   [fRestos, fFim].forEach(f => an(f, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(44px)' }], { duration: 440, easing: 'cubic-bezier(.5,0,.75,.4)' }));
   $$('.cu-ico .i', cf).forEach(x => an(x, [{ opacity: .65 }, { opacity: 0 }], { duration: 220 }));
   const selo = $('.cf-selo', cf), tudo = ms + Math.max(0, B.length - 1) * passo;
-  an($('#cf-reabrir', cf), [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: ms * .5, delay: 160 });
   an(selo, [{ opacity: 0, transform: 'rotate(-6deg) scale(1.7)' }, { opacity: 1, transform: 'rotate(-6deg) scale(.94)', offset: .7 }, { opacity: 1, transform: 'rotate(-6deg) scale(1)' }], { duration: 300, delay: tudo - 300, easing: 'cubic-bezier(.3,0,.2,1)' });
-  $$('.cf-rec, .cf-mesa, .cf-pe', v).forEach((x, i) => an(x, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: ms * .6, delay: ms * .4 + i * 50 }));
+  $$('.cf-rec-l, .cf-barra, .cf-mesa, .cf-pe', v).forEach((x, i) => an(x, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: ms * .6, delay: ms * .4 + i * 50 }));
   corteSoltar(corteVez, () => { setTimeout(() => { try { navigator.vibrate?.(16); } catch {} }, tudo - 90); corteAoFim(fim, tudo); });
 }
 function corteReabrir(virar) {
@@ -2003,7 +2007,7 @@ function corteReabrir(virar) {
   const cab0 = $('.cf-cabeca', cf0), A = { cabeca: caixa(cab0), cab: caixa($('.cu-cab', cf0)), cans: medirCanhotos(cf0) };
   const palco = cortePalco();
   const fFaixa = fantasma(palco, cab0, `clip-path:inset(${A.cab.h}px 0 -12px 0)`);
-  const fSaem = $$('.cf-rec, .cf-mesa, .cf-pe', v).map(e => fantasma(palco, e));
+  const fSaem = $$('.cf-mesa, .cf-pe', v).map(e => fantasma(palco, e));
   const fCans = A.cans.map(a => fantasma(palco, a.el));
   virar();
   const art = $('.cmd-una', v); if (!art) return corteLimpar();
@@ -2115,15 +2119,15 @@ function fechadaHTML(d, c) {
             <span class="cu-quando">${fmtDateTime(d.createdAt)}</span></div>
           <div class="cu-conta"><span class="cu-total">${BRL(c.total)}</span><span class="cu-ico" aria-hidden="true">${I.next}</span></div>
         </header>
-        <div class="cf-faixa"><span class="cf-selo">FECHADA</span><button type="button" class="btn small ghost cf-reabrir" id="cf-reabrir">${I.unlock}Reabrir a comanda</button></div>
+        <div class="cf-faixa cf-rec"><div class="cf-faixa-l"><span class="cf-selo">FECHADA</span><span class="cf-rec-l"><span>Recebido</span><b>${BRL(rec)}</b></span></div>
+          <div class="cf-barra ${tudo ? 'cheia' : ''}" role="img" aria-label="${Math.round(f * 100)}% recebido"><div class="cf-trilho"><div class="cf-barra-f" data-f="${f}" style="transform:scaleX(${f})"></div></div><span class="cf-ok" aria-hidden="true">${I.ok}</span></div></div>
       </article>
-      <div class="cf-rec"><div class="cf-rec-l"><span>Recebido</span><b>${BRL(rec)} de ${BRL(c.total)}</b></div>
-        <div class="cf-barra ${tudo ? 'cheia' : ''}" role="img" aria-label="${Math.round(f * 100)}% recebido"><div class="cf-trilho"><div class="cf-barra-f" data-f="${f}" style="transform:scaleX(${f})"></div></div><span class="cf-ok" aria-hidden="true">${I.ok}</span></div></div>
       ${aviso}
       <div class="cf-cans" id="cf-cans">${c.units.map((u, i) => canhotoHTML(d, u, i, c)).join('')}</div>
-      <div class="cf-mesa"><button type="button" class="btn small ghost" id="cf-mesa-cupom">${I.file}Ver cupom da mesa</button></div>
+      <div class="cf-mesa"><button type="button" class="kf-btn kf-sec" id="cf-mesa-cupom">${I.file}<span>Ver cupom da mesa</span></button></div>
     </div>
-    <div class="fim-acoes cf-pe"><button type="button" class="kf-btn kf-pri fechar-btn" id="cf-salvar"${tudo ? ' data-pulso' : ''}>${I.save}<span>Salvar no histórico</span></button></div>`;
+    <div class="fim-acoes cf-pe"><button type="button" class="kf-btn kf-pri fechar-btn" id="cf-salvar"${tudo ? ' data-pulso' : ''}>${I.save}<span>Salvar no histórico</span></button>
+      <button type="button" class="kf-btn kf-sec cf-reabrir" id="cf-reabrir">${I.unlock}<span>Reabrir a comanda</span></button></div>`;
 }
 // a barra de recebido tem o seu jeito: enche passando do ponto e voltando; esvazia murchando; cheia, estufa e ganha o check
 function animarBarra(v) {

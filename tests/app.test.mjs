@@ -123,7 +123,7 @@ test('fluxo completo: mesa, pedidos numa janela só, pago, fechar, salvar com fe
   assert.equal(await p.locator('#fechar-cmd, #it-novo, #add-pessoa, .kf-dlg').count(), 0, 'fechar não abre janela, e a comanda fechada não aceita item nem pessoa');
   await p.click(`[data-can="${ana}"] [data-can-pago="marcar"]`);
   await p.locator(`[data-can="${ana}"] .cf-pago`).waitFor();
-  assert.match(await p.textContent('.cf-rec-l'), /R\$\s37,40 de R\$\s103,40/);
+  assert.match(await p.textContent('.cf-rec-l'), /Recebido\s*R\$\s37,40$/);
   assert.equal(await p.locator('.cf-falta').count(), 0, 'sem texto de quanto falta sobre o botão');
   assert.equal(await p.getAttribute('#cf-salvar', 'class'), 'kf-btn kf-pri fechar-btn', 'salvar tem sempre a cor de botão principal');
   await p.click('#cf-salvar');
@@ -945,7 +945,7 @@ test('1.8.7: todo botão de exclusão é vermelho, no claro e no escuro, inclusi
   const VERM = 'rgb(179, 54, 43)';
   // varre a tela: todo botão à vista que exclui, remove ou apaga tem fundo vermelho (ou ícone vermelho, se for só ícone)
   const varrer = () => p.evaluate(VERM => [...document.querySelectorAll('button')].filter(b => b.getClientRects().length && !b.closest('#kf-saidas') && /^(Excluir|Remover|Apagar|Restaurar padrões)/.test((b.textContent.trim() || b.getAttribute('aria-label') || '').trim()))
-    .map(b => { const c = getComputedStyle(b), so = !b.textContent.trim(); return [(b.textContent.trim() || b.getAttribute('aria-label')).slice(0, 30), (so && b.classList.contains('ic-btn')) || b.id === 'cmd-excluir' ? c.color === getComputedStyle(document.documentElement).getPropertyValue('--kf-bad').trim() || /^rgb\((1[5-9]\d|2\d\d), /.test(c.color) : c.backgroundColor === VERM && c.color === 'rgb(255, 255, 255)']; }), VERM);
+    .map(b => { const c = getComputedStyle(b), so = !b.textContent.trim(); return [(b.textContent.trim() || b.getAttribute('aria-label')).slice(0, 30), (so && b.classList.contains('ic-btn')) || b.id === 'cmd-excluir' || b.id === 'ini-excluir' ? c.color === getComputedStyle(document.documentElement).getPropertyValue('--kf-bad').trim() || /^rgb\((1[5-9]\d|2\d\d), /.test(c.color) : c.backgroundColor === VERM && c.color === 'rgb(255, 255, 255)']; }), VERM);
   const conferir = async (onde, minimo = 1) => { const r = await varrer(); assert.ok(r.length >= minimo, `${onde}: achou ${r.length} botões de exclusão`); assert.deepEqual(r.filter(x => !x[1]).map(x => x[0]), [], `${onde}: botão de exclusão que não é vermelho`); };
   await salvarComanda(p, 'Cantina A', ['Ana', 'Bruno'], { nome: 'Suco', qtd: 2, preco: 1290 });
   await p.fill('#ini-local', 'Cantina do Teste'); await p.click('#ini-form button[type=submit]');
@@ -1110,7 +1110,7 @@ test('1.12.x: comanda fechada em canhotos: transição, barra de recebido, Ver c
   assert.ok(await esperar(() => p.evaluate(() => !corteRodando && !document.querySelector('#cf-palco, #cf-trava, .cf-cola') && document.querySelector('#view').getAnimations({ subtree: true }).filter(a => !a.effect.target.closest('.fechar-btn')).length === 0), 5000), 'a transição termina e não deixa fantasma nem animação presa');
   assert.deepEqual(await p.evaluate(() => { const b = document.querySelector('#cf-reabrir'), r = b.getBoundingClientRect(); return [b.tagName, !!b.querySelector('svg'), r.height >= 44, b.textContent.trim()]; }), ['BUTTON', true, true, 'Reabrir a comanda']);
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.cf-can .cf-topo')].map(e => e.textContent.replace(/\s+/g, ' ').trim())), ['AnaR$ 30,00', 'BrunoR$ 30,00', 'CarlaR$ 30,00']);
-  assert.match(await p.textContent('.cf-cabeca .cu-cab'), /CANTINA A|Cantina A/); assert.match(await p.textContent('.cf-faixa'), /FECHADA[\s\S]*Reabrir a comanda/);
+  assert.match(await p.textContent('.cf-cabeca .cu-cab'), /CANTINA A|Cantina A/); assert.match(await p.textContent('.cf-faixa'), /FECHADA[\s\S]*Recebido/); assert.equal(await p.locator('.cf-pe #cf-reabrir').count(), 1, 'Reabrir mora no pé, onde ficava Fechar');
   // sem chave Pix de "você", não há Receber com Pix; o canhoto aberto tem Compartilhar e Pagar valor diferente, sem PDF
   await p.click(`${CAN(ana)} [data-can-abre]`); await p.locator(`${CAN(ana)} .cf-dentro`).waitFor();
   assert.deepEqual(await p.locator(`${CAN(ana)} .cf-dentro button`).allTextContents().then(x => x.map(t => t.trim())), ['Ver cupom', 'Pagar valor diferente']);
@@ -1213,7 +1213,7 @@ test('1.12.3: fechar e reabrir em corte invisível: o preâmbulo não se mexe, c
   let Q = await rodar('#fechar-cmd'); conferir(Q, 'fechar', true);
   assert.ok(Q.findIndex(q => q.palco) > Q.findIndex(q => q.y === 0) - 1 && Q.slice(0, Q.findIndex(q => q.palco) - 1).every((q, i, l) => !i || q.y <= l[i - 1].y), 'a tela sobe sem voltar antes do corte');
   // durante o corte, um segundo toque não faz nada; no fim, o preâmbulo da comanda fechada é o mesmo da aberta
-  assert.deepEqual(await p.evaluate(() => { const c = document.querySelector('.cf-cabeca'); return [c.querySelector('.cu-nome').textContent.trim(), c.querySelectorAll('button').length, c.querySelector('#cf-reabrir').textContent.trim(), document.querySelector('#view').getAnimations({ subtree: true }).filter(a => !a.effect.target.closest('.fechar-btn')).length]; }), ['Cantina A', 1, 'Reabrir a comanda', 0]);
+  assert.deepEqual(await p.evaluate(() => { const c = document.querySelector('.cf-cabeca'); return [c.querySelector('.cu-nome').textContent.trim(), c.querySelectorAll('button').length, document.querySelector('#cf-reabrir').textContent.trim(), document.querySelector('#view').getAnimations({ subtree: true }).filter(a => !a.effect.target.closest('.fechar-btn')).length]; }), ['Cantina A', 0, 'Reabrir a comanda', 0]);
   // reabrir: o mesmo filme ao contrário, com um canhoto aberto e a tela rolada
   await p.click('.cf-can:nth-child(2) [data-can-abre]'); await p.waitForTimeout(800);
   await p.evaluate(() => scrollTo(0, 200)); await p.waitForTimeout(200);

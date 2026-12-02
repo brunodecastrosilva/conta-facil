@@ -109,7 +109,7 @@ const viewInicio = {
     let papel;
     if (d.active && !d.isExample) {
       const c = compute(d), falta = faltaReceber(d, c), pend = d.items.filter(it => !it.lk).length;
-      papel = `<span class="mono ip-n">COMANDA Nº ${n} · ABERTA</span>
+      papel = `<span class="mono ip-n">COMANDA Nº ${n} · ${d.fechada ? 'FECHADA' : 'ABERTA'}</span>
         <h1 class="ip-t">${esc(d.place || 'Comanda sem nome')}</h1>
         <div class="ip-linhas mono"><span><span>Pessoas</span><span>${d.people.length}</span></span><span><span>Pedidos</span><span>${d.items.length}${pend ? ` (${pend} sem divisão)` : ''}</span></span>
           <span class="ip-tot"><span>TOTAL</span><span>${BRL(c.total)}</span></span>${algumPago(d) ? `<span><span>Falta pagar</span><span>${BRL(falta)}</span></span>` : ''}${trocoDevolver(d, c) ? `<span><span>Devolver</span><span>${BRL(trocoDevolver(d, c))}</span></span>` : ''}</div>

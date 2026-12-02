@@ -3,6 +3,18 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.14.1 · 2026-12-01
+
+Comanda fechada, a pedido do Bruno ("o Reabrir parece estar no lugar errado").
+
+- **Reabrir a comanda foi para o pé**, logo abaixo de Salvar no histórico, onde ficava Fechar comanda: desfazer fica onde se fez. No alto, ele ocupava o lugar mais nobre da tela com o mesmo peso dos botões de receber.
+- **Uma faixa só para o estado:** o carimbo FECHADA e o recebido (com a barra) dividem a faixa do papel; saiu a linha "Recebido R$ X de R$ total", que repetia o total logo acima.
+- **Uma coluna de valores:** o total do cabeçalho, o recebido e o valor de cada canhoto terminam no mesmo ponto (antes, três bordas diferentes).
+- **Marcar como pago mais leve:** o botão de contorno cheio virou o espaço tracejado onde o carimbo PAGO cai.
+- **Ver cupom da mesa e Reabrir** fora do papel têm o botão secundário do app, e não mais o do cupom.
+- **Início:** a comanda fechada aparece como FECHADA (dizia ABERTA), e o Excluir dela fica em contorno vermelho, como na comanda.
+- Com três pessoas, a comanda fechada inteira, até Reabrir, cabe numa tela de celular.
+
 ## 1.14.0 · 2026-12-01
 
 Revisão de uso: o app foi usado do começo ao fim (apresentação, comanda, pagamento, festa, Histórico, Tampinhas, Mais) e cada defeito foi corrigido na causa.

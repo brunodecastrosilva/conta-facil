@@ -643,3 +643,21 @@ body:has(#cf-trava) .cf-can,#cf-palco>*{will-change:transform,opacity}
 /* 1.13.1 · revisão de uso */
 .ip-box .i{width:15px;height:15px;stroke-width:3}
 .cu-fim{white-space:nowrap}
+
+/* 1.14.1 · comanda fechada: o carimbo e o recebido dividem a faixa do papel; Reabrir mora no pé, onde ficava Fechar */
+.cf-faixa{height:auto;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;padding:14px var(--cf-dir,16px) 16px 16px}
+.cf-faixa-l{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}
+.cf-faixa .cf-rec-l{display:flex;flex-direction:column;align-items:flex-end;gap:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--paper-muted)}
+.cf-faixa .cf-rec-l b{font-size:18px;letter-spacing:0;text-transform:none;color:var(--paper-ink);font-weight:600}
+.cf-faixa .cf-trilho{background:color-mix(in srgb,var(--paper-ink) 13%,var(--paper))}
+.cf-faixa .cf-barra-f,.cf-faixa .cf-ok{background:#1B6B3F}
+.cf-faixa .cf-ok{color:#fff}
+/* marcar como pago: o espaço tracejado onde o carimbo PAGO vai cair, mais leve que um botão cheio de contorno */
+.cf-papel .cf-rapido .btn[data-can-pago="marcar"]{box-shadow:none!important;border:1.5px dashed color-mix(in srgb,var(--paper-ink) 55%,var(--paper));font-weight:500}
+@media (hover:hover){.cf-papel .cf-rapido .btn[data-can-pago="marcar"]:hover{border-style:solid;border-color:var(--paper-ink)}}
+.cf-mesa .kf-btn,.cf-pe .kf-btn{width:100%;min-height:48px;gap:8px}
+/* uma coluna de valores só: o total do cabeçalho termina a 30 px da borda do papel (8 do cabeçalho + 2 + seta de 18 + 2),
+   e o recebido e o valor de cada canhoto terminam no mesmo ponto */
+:root{--cu-dir:30px}
+.cf-faixa{padding-right:var(--cu-dir)}
+.cf-topo{padding-right:calc(var(--cu-dir) - 8px)}
