@@ -428,7 +428,7 @@ function aplicarSync(R) {
    Ajustes, janelas e avisos. A abertura (onboarding) e o guia são os do próprio app (abertura em casca.js). */
 const NOVIDADES = [
   { versao: '1.14.5', itens: [
-    'Comanda fechada: "Reabrir a comanda" vem antes de "Salvar no histórico", que fecha a tela',
+    'Comanda fechada: "Reabrir a comanda" vem antes de "Salvar no histórico", e "Excluir comanda" fica no fim, como na comanda aberta',
   ] },
   { versao: '1.14.4', itens: [
     'Fechar a comanda rasga o papel: cada canhoto solta primeiro pela esquerda e o rasgo corre até a direita',
@@ -2169,7 +2169,8 @@ function fechadaHTML(d, c) {
       <div class="cf-mesa"><button type="button" class="kf-btn kf-sec" id="cf-mesa-cupom">${I.file}<span>Ver cupom da mesa</span></button></div>
     </div>
     <div class="fim-acoes cf-pe"><button type="button" class="kf-btn kf-sec cf-reabrir" id="cf-reabrir">${I.unlock}<span>Reabrir a comanda</span></button>
-      <button type="button" class="kf-btn kf-pri fechar-btn" id="cf-salvar"${tudo ? ' data-pulso' : ''}>${I.save}<span>Salvar no histórico</span></button></div>`;
+      <button type="button" class="kf-btn kf-pri fechar-btn" id="cf-salvar"${tudo ? ' data-pulso' : ''}>${I.save}<span>Salvar no histórico</span></button>
+      ${d.isExample ? '' : `<button type="button" class="btn danger" id="cmd-excluir">${I.trash}Excluir comanda</button>`}</div>`;
 }
 // a barra de recebido tem o seu jeito: enche passando do ponto e voltando; esvazia murchando; cheia, estufa e ganha o check
 function animarBarra(v) {
@@ -2188,6 +2189,7 @@ function bindFechada(v) {
   const U = el => compute(d).U[el.closest('[data-can]')?.dataset.can];
   const mudar = () => commit({ anchor: false });
   $('#cf-reabrir', v).addEventListener('click', reabrirComanda);
+  $('#cmd-excluir', v)?.addEventListener('click', () => deleteCurrent(true));
   $('#cf-salvar', v).addEventListener('click', () => saveBill());
   $('#cf-mesa-cupom', v).addEventListener('click', mesaCupomSheet);
   raiz.addEventListener('change', e => {

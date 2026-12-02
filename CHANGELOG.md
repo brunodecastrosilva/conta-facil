@@ -5,7 +5,7 @@ com `0.`, o app está em fase de testes (rascunho).
 
 ## 1.14.5 · 2026-12-01
 
-- **Comanda fechada:** "Reabrir a comanda" passa para cima e "Salvar no histórico" fica por último, a pedido do Bruno.
+- **Comanda fechada:** "Reabrir a comanda" passa para cima de "Salvar no histórico", e "Excluir comanda" volta ao fim, em contorno vermelho, como na comanda aberta (pedidos do Bruno).
 
 ## 1.14.4 · 2026-12-01
 
