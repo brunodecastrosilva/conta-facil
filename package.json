@@ -1,6 +1,6 @@
 {
   "name": "conta-facil",
-  "version": "1.14.11",
+  "version": "1.14.12",
   "description": "Conta Fácil: divida a conta do bar sem calculadora. App web instalável (PWA) do Projeto Fácil.",
   "private": true,
   "type": "module",
