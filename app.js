@@ -1,6 +1,6 @@
 /* Conta Fácil · motor do app: modelo, contas, Pix, cupons, sincronização e a tela da comanda.
    As outras telas ficam em telas.js; níveis e tampinhas, em jogo.js; moldura, abertura e guia, em casca.js. */
-const VERSAO = '1.14.13';
+const VERSAO = '1.14.14';
 const APP_URL = location.origin + location.pathname;
 
 /* ---------- utilidades ---------- */
@@ -444,7 +444,7 @@ function aplicarSync(R) {
 /* O Kit Fácil cuida do que é comum e não aparece no desenho: sincronização, avaliação, apoio, cópia de segurança,
    Ajustes, janelas e avisos. A abertura (onboarding) e o guia são os do próprio app (abertura em casca.js). */
 const NOVIDADES = [
-  { versao: '1.14.13', itens: [
+  { versao: '1.14.14', itens: ['As guias que não cabem na tela mostram, esmaecidas na borda, que dá para rolar. O resto do Kit dos quatro apps ficou igual.'] }, { versao: '1.14.13', itens: [
     'Quem já pagou e a conta diminuiu vê quanto recebe de volta, em vez de um aviso',
     'Recarregar a página volta à mesma tela',
     'Ajustes ganhou o caminho de volta para o Mais',

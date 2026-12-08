@@ -17,7 +17,7 @@
    - componentes comuns de tela (Kit 2.10): guias, faixa de aviso, cartão e as medidas de botão, cartão e segmento */
 (function (global) {
   'use strict';
-  const VERSAO = '0.9.4';
+  const VERSAO = '0.9.5';
 
   /* ================= família de apps (mesmo endereço no GitHub Pages) ================= */
   const FAMILIA = [
@@ -287,6 +287,18 @@
     if (!silencioso && typeof aoFechar === 'function') aoFechar();
   }
   const dialogoAberto = () => !!atual;
+  /* Kit 0.9.4: o voltar do aparelho (Android, gesto do navegador) com uma janela aberta fecha só a janela; a tela fica
+     onde estava (Anexo IX, Art. 68, § 6º). O voltar já aconteceu quando o navegador avisa: o Kit desfaz o passo
+     (history.go(1)) antes que o app redesenhe, e engole o aviso do avanço. O voltar pedido pelo próprio app
+     (history.back ou go) passa direto. */
+  let voltaAvanco = 0, voltaDoApp = 0;
+  ['back', 'go', 'forward'].forEach(k => { const f = history[k].bind(history); history[k] = (...a) => { voltaDoApp = Date.now(); return f(...a); }; });
+  global.addEventListener('popstate', e => {
+    if (voltaAvanco && Date.now() - voltaAvanco < 1500) { voltaAvanco = 0; e.stopImmediatePropagation(); return; }
+    voltaAvanco = 0;
+    if (!atual || Date.now() - voltaDoApp < 1500) return;
+    e.stopImmediatePropagation(); history.go(1); voltaAvanco = Date.now(); fecharDialogo();
+  });
   /* confirmação (Código, Art. 65, VIII): diz o que será apagado e se dá para desfazer; o botão nomeia a ação.
      desfaz: texto curto sobre desfazer ("Dá para desfazer logo depois." ou "Não dá para desfazer."), em linha própria. */
   // Kit 0.8.0 (Código, Art. 66, § 1º): a confirmação que exclui, remove ou apaga é vermelha, mesmo sem perigo: true
@@ -845,6 +857,28 @@
     const j = e.key === 'Home' ? 0 : e.key === 'End' ? abas.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + abas.length) % abas.length;
     e.preventDefault(); abas[j].focus(); abas[j].click();
   });
+  /* 0.9.5: a barra de guias que rola esmaece a borda por onde continua (classes kf-rola-esq e kf-rola-dir), e a guia
+     escolhida entra na área visível; vale para toda .kf-abas que entra na página, sem o app chamar nada */
+  function abasBordas(el) {
+    const max = el.scrollWidth - el.clientWidth;
+    el.classList.toggle('kf-rola-esq', max > 1 && el.scrollLeft > 1);
+    el.classList.toggle('kf-rola-dir', max > 1 && el.scrollLeft < max - 1);
+  }
+  function abasLigar(raiz) {
+    $$('.kf-abas', raiz || document).forEach(el => {
+      if (!el._kfBordas) { el._kfBordas = true; el.addEventListener('scroll', () => abasBordas(el), { passive: true });
+        const sel = el.querySelector('[aria-selected="true"]');
+        if (sel && el.scrollWidth > el.clientWidth) { const d = sel.offsetLeft + sel.offsetWidth - el.clientWidth + 36; if (d > 0) el.scrollLeft = d; } }
+      abasBordas(el);
+    });
+  }
+  const vigiarAbas = () => {
+    abasLigar(document);
+    new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.classList.contains('kf-abas') || (n.querySelector && n.querySelector('.kf-abas')))))) abasLigar(document); })
+      .observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('resize', () => abasLigar(document), { passive: true });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vigiarAbas); else vigiarAbas();
   function vazioHTML({ titulo, texto = '', acao = '', icone = '' } = {}) {
     return `<div class="kf-vazio" role="status">${icone ? `<span class="kf-vazio-ic">${icone}</span>` : ''}<b>${esc(titulo)}</b>${texto ? `<p>${texto}</p>` : ''}${acao ? `<div class="kf-vazio-acao">${acao}</div>` : ''}</div>`;
   }

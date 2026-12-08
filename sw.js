@@ -3,7 +3,7 @@
 // Bibliotecas (QR code, PDF, Firebase das avaliações) têm versão fixa: usa a guardada. As fontes são do app (fonts/).
 // O cache leva a versão do app (package.json); cada app só apaga as próprias cópias antigas,
 // porque os apps do projeto dividem o mesmo endereço (github.io).
-const CACHE = 'conta-facil-1.14.13';
+const CACHE = 'conta-facil-1.14.14';
 const APP = ['./', './index.html', './estilo.css', './comanda.css', './app.js', './jogo.js', './telas.js', './casca.js', './comum/kit-facil.js', './comum/kit-facil.css', './comum/kit-jogo.js', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './fonts/atkinson-hyperlegible-next.woff2', './fonts/atkinson-hyperlegible-mono.woff2', './fonts/bricolage-grotesque.woff2', './fonts/ibm-plex-mono-400.woff2', './fonts/ibm-plex-mono-600.woff2'];
 const LIBS = ['cdnjs.cloudflare.com'];
 // 1.14.11: as bibliotecas ficam num cache próprio, que não leva a versão do app. Antes iam no cache da versão e
