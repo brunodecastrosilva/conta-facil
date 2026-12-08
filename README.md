@@ -2,11 +2,11 @@
 
 Divida a conta da mesa sem calculadora: cada um paga o que consumiu, com serviço, couvert, desconto e Pix.
 
-Versão **1.14.7** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/conta-facil/>
+App web em <https://brunodecastrosilva.github.io/conta-facil/>. A versão é a do `package.json` (e a do topo do [CHANGELOG](CHANGELOG.md)).
 
 Faz parte do **Projeto Fácil** (Conta Fácil, Elétrica Fácil, Estudo Fácil e Guitarra Fácil). Desde 14/11/2026,
 **o Conta Fácil é a referência do Projeto Fácil** para a moldura, os componentes e o comportamento dos controles; o
-fluxo e o desenho das telas são dele, feitos para a comanda de bar ([Código do Projeto Fácil](comum/CODIGO.md), Art. 93).
+fluxo e o desenho das telas são dele, feitos para a comanda de bar ([Código do Projeto Fácil](comum/CODIGO.md), Art. 22; Anexo IX, Art. 93).
 
 ## O que o app faz
 
@@ -101,7 +101,7 @@ quando a mudança mexe no guia; a bateria completa (`npm test`), quando mexe nas
 no claro e no escuro. Se o app abrir com erro no ar, desfaça o envio na hora (`git revert`) e só depois investigue.
 O que mudou em cada versão está no [`CHANGELOG.md`](CHANGELOG.md).
 
-## Peças do Kit substituídas (Código, Art. 30-A)
+## Peças do Kit substituídas (Código, Art. 14, § 2º)
 
 Estão na Proposta 5 para o Integrador; saem daqui quando o Kit as absorver.
 
@@ -109,6 +109,9 @@ Estão na Proposta 5 para o Integrador; saem daqui quando o Kit as absorver.
 |---|---|---|
 | Passo a passo de quantidade (`.kf-quantidade`) | `estilo.css` dá a ele o fundo, o contorno, a altura, a letra e o anel de foco dos campos | no Kit ele tem fundo branco e número em negrito, diferente das outras caixas de texto |
 | Passo a passo de quantidade, dentro da comanda de papel | nas linhas da comanda (quantidade do item, cortesias e unidades por pessoa) o app usa os botões "−1" e "+1" (`.unit-btns`), sem caixa de texto | a linha é redesenhada a cada toque e não tem campo para digitar; o passo a passo do Kit, que é uma caixa de texto, continua na janela "Lançar item" (Código, Art. 56, V) |
+| Abertura (`.kf-ab-palco`, `.kf-ab-arte`) | `estilo.css` dá ao miolo a altura do conteúdo (`min-height:auto`) e tira a altura mínima da arte em telas com menos de 640 px de altura | no Kit o miolo encolhe abaixo do conteúdo e, centralizado, transborda: em 320 × 568 px o campo do nome cobria os botões (1.14.11) |
+| Passo a passo de quantidade, abaixo de 360 px | `estilo.css` mantém o − e o + com 44 px | o Kit os encolhe para 36 px, abaixo do alvo mínimo (Anexos, Art. 16, IV) |
+| Janelas (`KitFacil.dialogo`) | `openSheet` e `closeSheet` (`app.js`) devolvem o foco ao botão que abriu, achado de novo pelo id ou pelos atributos `data-`; corpo que rola sem nada focável recebe `tabindex="0"` | o Kit devolve o foco ao elemento antigo, que a comanda redesenhada já tirou da página (Anexos, Art. 16, IX) |
 | Pix (`KitFacil.pix`) | `app.js` tem a própria conferência de CPF (`cpfValid`), a validação da chave (`pixErro`) e a chave formatada para leitura (`pixBonita`) | o Kit confere o CPF por dentro, mas não oferece a conta; o app precisava dela para perguntar "CPF ou celular?" |
 
 ## Uso do código

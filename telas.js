@@ -166,8 +166,10 @@ const viewInicio = {
 // comanda salva como tira de papel (Início)
 function tiraHTML(b, i = 0) {
   const c = calcBill(b), giro = ((i * 37) % 5 - 2) * .6;
-  return `<button type="button" class="papel tira" data-bill="${esc(b.id)}" style="--giro:${giro}deg" aria-label="${esc(b.place || 'Comanda sem nome')}, ${fmtDate(b.closedAt)}, ${BRL(c.total)}. Abrir">
-    <span class="mono tira-d">${esc(fmtDia(b.closedAt))}</span><span class="tira-l">${esc(b.place || 'Sem nome')}</span><span class="tira-p mono">${plural(b.people.length, 'pessoa', 'pessoas')}</span><span class="tira-v mono">${BRL(c.total)}</span></button>`;
+  // o nome que o leitor de tela lê é o próprio texto da tira, na ordem em que aparece (WCAG 2.5.3); as vírgulas só separam
+  const sep = '<span class="so-leitor">, </span>';
+  return `<button type="button" class="papel tira" data-bill="${esc(b.id)}" style="--giro:${giro}deg">
+    <span class="mono tira-d">${esc(fmtDia(b.closedAt))}</span>${sep}<span class="tira-l">${esc(b.place || 'Sem nome')}</span>${sep}<span class="tira-p mono">${plural(b.people.length, 'pessoa', 'pessoas')}</span>${sep}<span class="tira-v mono">${BRL(c.total)}</span></button>`;
 }
 
 /* ---------- Histórico ---------- */
@@ -212,7 +214,7 @@ const viewHistorico = {
     return `${cab}${retrospectivaHTML()}
       <div class="sec-cab"><h2 class="sec-t">Comandas salvas</h2><span class="hint">${bills.length}</span></div>
       ${grupos.map(g => `<section class="papel topo-serrilha hist-mes" aria-label="${esc(mesNome(g.y, g.m))}"><h3 class="mono hm-t"><span>${esc(mesNome(g.y, g.m)).toUpperCase()}</span><span>${BRL(g.L.reduce((a, b) => a + calcBill(b).total, 0))}</span></h3>
-        ${g.L.map(b => { const c = calcBill(b), mine = meuTotal(b, c); return `<button type="button" class="hm-lin mono" data-bill="${esc(b.id)}" aria-label="${esc(b.place || 'Comanda sem nome')}, ${fmtDate(b.closedAt)}, ${BRL(c.total)}. Abrir"><span class="hm-d">${String(new Date(b.closedAt).getDate()).padStart(2, '0')}</span><span class="hm-n"><b>${esc(b.place || 'Sem nome')}</b><small>${plural(b.people.length, 'pessoa', 'pessoas')}${mine !== null ? ` · você ${BRL(mine).replace('R$', '').trim()}` : ''}</small></span><span class="hm-v">${BRL(c.total).replace('R$', '').trim()}</span></button>`; }).join('')}</section>`).join('')}`;
+        ${g.L.map(b => { const c = calcBill(b), mine = meuTotal(b, c); return `<button type="button" class="hm-lin mono" data-bill="${esc(b.id)}"><span class="hm-d"><span class="so-leitor">Dia </span>${String(new Date(b.closedAt).getDate()).padStart(2, '0')}<span class="so-leitor">, </span></span><span class="hm-n"><b>${esc(b.place || 'Sem nome')}</b><small>${plural(b.people.length, 'pessoa', 'pessoas')}${mine !== null ? ` · você ${BRL(mine).replace('R$', '').trim()}` : ''}</small></span><span class="hm-v"><span class="so-leitor">, total R$ </span>${BRL(c.total).replace('R$', '').trim()}</span></button>`; }).join('')}</section>`).join('')}`;
   },
   bind(v) {
     $('#hi-nova', v)?.addEventListener('click', novaComandaSheet);
@@ -277,7 +279,7 @@ function pessoaSheet(p0) {
   const eraEu = !!p0 && norm(p0.name) === norm(catalog.me);
   openSheet({ title: p0 ? `Alterar ${p0.name}` : 'Nova pessoa', body: `<form id="np-form" class="pilha" autocomplete="off">
       <div class="field"><label for="np-nome">Nome</label><input id="np-nome" type="text" autocapitalize="words" maxlength="40" placeholder="Nome ou apelido" value="${esc(p0 ? p0.name : '')}"></div>
-      <div class="field"><label for="np-pix">Chave Pix (opcional)</label><input id="np-pix" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="CPF, celular, e-mail ou chave aleatória" value="${esc(p0 ? pixBonita(pixOf(p0.name)) : '')}"></div>
+      <div class="field"><label for="np-pix">Chave Pix</label><input id="np-pix" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="CPF, celular, e-mail ou chave aleatória" value="${esc(p0 ? pixBonita(pixOf(p0.name)) : '')}"></div>
       <label class="aj-chave"><span class="lin-tx"><b>Sou eu</b></span><span class="kf-chave"><input type="checkbox" id="np-eu" ${eraEu ? 'checked' : ''}><span class="kf-chave-trilho"></span></span></label>
     </form>`, foot: `<button type="button" class="btn ghost" id="np-no">Cancelar</button><button type="submit" form="np-form" class="btn">${I.save}${p0 ? 'Salvar alteração' : 'Salvar pessoa'}</button>`, onMount: s => {
     $('#np-no', s).onclick = () => closeSheet();
@@ -416,7 +418,7 @@ const viewMais = {
     const lin = (attrs, ic, t, sub, cor = '') => `<button type="button" class="lin" ${attrs}><span class="lin-ic ${cor}">${ic}</span><span class="lin-tx"><b>${t}</b><small>${sub}</small></span>${I.next}</button>`;
     return `<header class="tela-cab"><h1 class="tela-t">Mais</h1></header>
       <div class="card lista lista-card">
-        ${lin('data-ir="cadastros"', I.users, 'Cadastros', `${plural(catalog.people.length, 'pessoa', 'pessoas')}, ${plural((catalog.groups || []).length, 'turma', 'turmas')} e ${plural(catalog.products.length, 'produto', 'produtos')}`)}
+        ${lin('data-ir="cadastros"', I.users, 'Cadastros', `${plural(catalog.people.length, 'pessoa', 'pessoas')}, ${(catalog.groups || []).length ? plural(catalog.groups.length, 'turma', 'turmas') : 'nenhuma turma'} e ${plural(catalog.products.length, 'produto', 'produtos')}`)}
         ${lin('id="ma-sorteio"', I.sorteio, 'Sortear alguém da mesa', 'Um ponteiro gira e para num nome')}
       </div>
       <div class="card lista lista-card">

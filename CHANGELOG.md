@@ -3,6 +3,22 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.14.11 · 2026-12-08
+
+Auditoria do banco de prompts (G-1 a G-11), a pedido do Bruno. O que estava errado e a causa:
+
+- **Apresentação em celular pequeno (320 × 568 px, ou zoom alto):** na última tela, as tampinhas cobriam os pontos de posição e o campo "Como chamam você na mesa?" ficava por cima de "Voltar" e "Abrir uma comanda"; na primeira, a última palavra do texto passava por baixo do botão. Causa: o miolo da apresentação (peça do Kit) podia encolher abaixo do próprio conteúdo e, centralizado, transbordava para cima e para baixo. Agora ele tem a altura do conteúdo e a apresentação rola.
+- **Sem internet, depois de atualizar:** o PDF do cupom ("Compartilhar") falhava com "Não foi possível gerar o PDF agora." e as fontes do app sumiam. Causas: as bibliotecas ficavam no cache da versão, apagado a cada atualização, e só entravam nele no primeiro uso; a folha das fontes era pedida sem CORS e nunca era guardada. Agora as bibliotecas têm um cache próprio, o PDF e o QR já vêm na instalação e as fontes ficam guardadas. Se mesmo assim faltar, o aviso diz o que fazer.
+- **Dados num formato estranho deixavam o app em branco** (histórico, cadastros ou comanda guardados como objeto em vez de lista, por cópia antiga, outro aparelho ou armazenamento mexido). Agora o que não está no formato é deixado de lado e o resto abre. Vale também para a cópia de segurança e para a sincronização.
+- **Sem espaço no navegador, a gravação falhava calada.** Agora o app avisa e indica a cópia de segurança.
+- **O foco do teclado se perdia a cada toque na comanda** (abrir um item, "+1", "Paga couvert", abrir um canhoto, "Marcar como pago", fechar e reabrir) e ao fechar uma janela (Lançar, Conta da mesa, Pessoas): ia para o começo da página. Dentro da Conta da mesa, do Lançar (Compartilhado e Individual), de Quem está na mesa e do sorteio, tocar numa chave ou num nome tirava o foco da janela, e o Esc e o Tab paravam de funcionar nela. Causa: a tela (ou o trecho da janela) é redesenhada inteira a cada toque e o botão tocado sai da página. Agora o foco volta ao mesmo controle redesenhado, ao botão que abriu a janela ou, se ele não existe mais, ao começo da comanda ou à janela (Anexos, Art. 16, IX). Caixa de texto nunca recebe o foco sozinha.
+- **O que recebia o foco pelo teclado parava atrás da barra de baixo** (por exemplo, "Nova pessoa" nos Cadastros, em 320 px). Agora a rolagem deixa a altura da barra (Art. 16, XI).
+- **Leitor de tela:** as tiras das Últimas comandas e as linhas das Comandas salvas tinham um nome diferente do texto visível (WCAG 2.5.3); agora o nome é o próprio texto. O cupom que rola sem botão dentro recebe o foco, para rolar pelo teclado.
+- **"−" e "+" da quantidade** encolhiam para 36 px abaixo de 360 px; agora têm 44 px (Art. 16, IV).
+- **Item aberto:** o nome de quem dividiu aparecia cortado ("Ana Beatriz de Souza Albuquer…"); agora quebra a linha, como na lista de pessoas. A linha "42,90 cada · entre todos" não se parte mais no meio de "entre todos".
+- **Sorteio:** "Ana" e "Ana Beatriz" apareciam as duas como "Ana" no ponteiro; agora a segunda aparece com o sobrenome.
+- **Textos:** "Chave Pix (opcional)" passa a "Chave Pix" (Código, Art. 6º, parágrafo único); o campo "Nome" de "Quem está na mesa?" convida a preencher ("Nome ou apelido"); "0 turmas" passa a "nenhuma turma"; o botão "Boa" da tampinha nova passa a "Continuar" (botão tem verbo); "Os valores escolhidos passam R$ … do total." ganha o que fazer.
+
 ## 1.14.10 · 2026-12-02
 
 O resto da auditoria das animações (CF-1), a pedido do Bruno ("corrija tudo da forma mais prudente").

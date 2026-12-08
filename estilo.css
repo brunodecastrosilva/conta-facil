@@ -65,6 +65,9 @@
 /* ---------- 2. base ---------- */
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--kf-barra-h) + env(safe-area-inset-top,0px))}
+/* o que recebe o foco pelo teclado nunca para atrás da barra de baixo (Anexos, Art. 16, XI): a rolagem deixa a altura
+   dela, mais a bola do centro, que sobe acima da barra */
+@media (max-width:1023px){html{scroll-padding-bottom:calc(var(--kf-nav-h) + 32px + env(safe-area-inset-bottom,0px))}}
 html,body{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;min-height:100dvh}
 /* a mesa: azulejos bem discretos no fundo, só para dar chão à comanda */
@@ -344,6 +347,8 @@ button.lin{border-radius:0}
 .kf-quantidade{background:var(--kf-campo-fundo);border:var(--kf-campo-traco) solid var(--kf-campo-linha);box-sizing:border-box;height:50px;min-height:50px}
 .kf-quantidade input{font-weight:400}
 .kf-quantidade:focus-within{border-color:var(--green);box-shadow:0 0 0 var(--kf-campo-anel) var(--green-soft)}
+/* abaixo de 360 px o Kit encolhe o − e o + para 36 px; aqui ficam com 44 px, o alvo mínimo (Anexos, Art. 16, IV) */
+@media (max-width:359px){.kf-quantidade{width:132px}.kf-quantidade button{width:44px}}
 .aj-chave{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;cursor:pointer}
 
 /* ---------- 9. Tampinhas e sorteio ---------- */
@@ -402,6 +407,11 @@ button.lin{border-radius:0}
 
 /* ---------- 11. abertura (onboarding) ---------- */
 .kf-abertura::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.7;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;background-position:center top;-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%)}
+/* abertura em tela baixa (320 × 568, ou zoom alto): no Kit o miolo pode encolher abaixo do próprio conteúdo
+   (min-height:0) e, centralizado, transborda para cima e para baixo: as tampinhas cobriam os pontos e o campo do nome
+   cobria os botões. Aqui o miolo tem a altura do conteúdo e a abertura rola (peça do Kit substituída: README). */
+.kf-ab-palco{min-height:auto}
+@media (max-height:640px){.kf-ab-arte{min-height:0}}
 .ab-nome{margin-top:6px}
 .ab-imp{width:min(270px,82%)}
 .ab-imp .imp-papel{padding:22px 16px 16px;gap:5px}

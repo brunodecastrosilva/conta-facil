@@ -1,6 +1,6 @@
 /* Conta Fácil · motor do app: modelo, contas, Pix, cupons, sincronização e a tela da comanda.
    As outras telas ficam em telas.js; níveis e tampinhas, em jogo.js; moldura, abertura e guia, em casca.js. */
-const VERSAO = '1.14.10';
+const VERSAO = '1.14.11';
 const APP_URL = location.origin + location.pathname;
 
 /* ---------- utilidades ---------- */
@@ -94,13 +94,14 @@ function blankDraft() {
     savedAt: null, isExample: false, active: false, fechada: null };
 }
 function migrate(d) {
-  const hadGroups = Array.isArray(d && d.groups);
+  if (!isObj(d)) d = {};
+  const hadGroups = Array.isArray(d.groups);
   const b = blankDraft();
   d = { ...b, ...d };
-  d.service = { ...b.service, ...(d.service || {}) };
-  d.couvert = { ...b.couvert, ...(d.couvert || {}) };
+  d.service = { ...b.service, ...(isObj(d.service) ? d.service : {}) };
+  d.couvert = { ...b.couvert, ...(isObj(d.couvert) ? d.couvert : {}) };
   // contas antigas aplicavam o desconto antes do serviço
-  d.discount = { ...b.discount, at: 'before', ...(d.discount || {}) };
+  d.discount = { ...b.discount, at: 'before', ...(isObj(d.discount) ? d.discount : {}) };
   delete d.check;
   delete d.payMode; delete d.payer; delete d.live; // saíram do app: "uma pessoa paga a conta de todos" (1.12.0) e a comanda ao vivo (1.13.0)
   d.custom = isObj(d.custom) ? d.custom : {};
@@ -109,7 +110,7 @@ function migrate(d) {
   delete d.settled;
   // versões anteriores guardavam "quem paga por quem" em cada pessoa; vira um grupo com responsável
   if (!hadGroups) {
-    const ppl = d.people || [], byId = Object.fromEntries(ppl.map(p => [p.id, p]));
+    const ppl = (Array.isArray(d.people) ? d.people : []).filter(p => isObj(p) && idOk(p.id)), byId = Object.fromEntries(ppl.map(p => [p.id, p]));
     const rootOf = id => { let cur = id; const seen = new Set([id]); while (byId[cur]?.by && byId[byId[cur].by] && !seen.has(byId[cur].by)) { cur = byId[cur].by; seen.add(cur); } return cur; };
     const map = {}; ppl.forEach(p => { const r = rootOf(p.id); (map[r] = map[r] || []).push(p.id); });
     d.groups = Object.entries(map).filter(([, m]) => m.length > 1).map(([r, m]) => ({ id: newId(), members: [r, ...m.filter(x => x !== r)], payers: [r] }));
@@ -287,7 +288,8 @@ function compute(d) {
 let semSalvar = false;
 const LS = {
   get(k, def) { try { const v = localStorage.getItem('contafacil.' + k); return v ? JSON.parse(v) : def; } catch { return def; } },
-  set(k, v) { if (semSalvar) return; try { localStorage.setItem('contafacil.' + k, JSON.stringify(v)); } catch {} if (k === 'bills' || k === 'catalog') syncTocou(); },
+  // sem espaço (ou com o armazenamento bloqueado) a gravação falha: avisa, uma vez por sessão, em vez de perder em silêncio
+  set(k, v) { if (semSalvar) return; try { localStorage.setItem('contafacil.' + k, JSON.stringify(v)); } catch { if (!LS.avisou) { LS.avisou = true; setTimeout(() => KitFacil.avisar('Não deu para guardar neste aparelho: o espaço do navegador acabou. Baixe uma cópia de segurança em Ajustes, Sincronização e armazenamento.'), 0); } } if (k === 'bills' || k === 'catalog') syncTocou(); },
 };
 // histórico, cadastros e comanda ficam neste aparelho.
 // Com a sincronização ligada (Ajustes), histórico e cadastros também vão, criptografados, para um gist secreto do usuário.
@@ -329,9 +331,12 @@ function exitExample() {
   if (!draft.isExample) return;
   KitFacil.guia.pararDemonstracao(); pending = {}; draft = loadRealDraft();
 }
-const fixCatalog = c => ({ me: '', people: [], products: [], groups: [], ...c, groups: Array.isArray(c?.groups) ? c.groups : [], products: (c?.products || []).map(p => ({ prices: {}, ...p })) });
+// dado de outro formato (cópia antiga, outro aparelho, armazenamento mexido) não derruba o app: o que não é lista vira lista vazia
+const fixCatalog = c => { c = isObj(c) ? c : {}; const lista = v => (Array.isArray(v) ? v : []).filter(isObj);
+  return { me: '', ...c, me: textoDeFora(c.me, 60), people: lista(c.people).filter(p => textoDeFora(p.name, 60)), groups: lista(c.groups), products: lista(c.products).filter(p => textoDeFora(p.name, 120)).map(p => ({ ...p, prices: isObj(p.prices) ? p.prices : {} })) }; };
 let catalog = fixCatalog(LS.get('catalog', {}));
-let bills = LS.get('bills', []).map(migrate);
+const listaDeFora = v => (Array.isArray(v) ? v : []).filter(isObj);
+let bills = listaDeFora(LS.get('bills', [])).map(migrate);
 let tab = /^#m[a-z0-9]{6,16}$/.test(location.hash || '') ? 'comanda' : 'inicio';
 
 /* ---------- sincronização entre aparelhos (Kit Fácil) ---------- */
@@ -429,6 +434,13 @@ function aplicarSync(R) {
 /* O Kit Fácil cuida do que é comum e não aparece no desenho: sincronização, avaliação, apoio, cópia de segurança,
    Ajustes, janelas e avisos. A abertura (onboarding) e o guia são os do próprio app (abertura em casca.js). */
 const NOVIDADES = [
+  { versao: '1.14.11', itens: [
+    'A apresentação cabe em celular pequeno: o campo do nome não cobre mais os botões',
+    'O PDF do cupom e as fontes funcionam sem internet também depois de atualizar o app',
+    'Dados guardados num formato estranho não deixam mais o app em branco',
+    'No item aberto, o nome inteiro de cada pessoa aparece, sem reticências',
+    'No sorteio, duas pessoas com o mesmo primeiro nome não aparecem iguais no ponteiro',
+  ] },
   { versao: '1.14.10', itens: [
     'A janela de lançar fecha com as marcas no lugar, sem trocar de cara no caminho',
     'Item novo: só ele pisca, e não mais cada pessoa ao mesmo tempo',
@@ -739,11 +751,53 @@ const apontar = el => KitFacil.apontar(el);   // do Kit desde o 0.8.0
 /* ---------- toast & overlay ---------- */
 /* avisos e janelas são os do Kit Fácil (iguais nos três apps); mesmos nomes e parâmetros do Elétrica e do Estudo.
    Os botões de ação ficam no pé da janela (foot). onClose roda quando a pessoa fecha (X, Esc, toque fora). */
-function openSheet({ title, sub = '', body, foot = '', tall = false, wide = false, onMount, onClose }) {
-  return KitFacil.dialogo.abrir({ titulo: title, sub, corpo: body, pe: foot, classe: [tall && 'kf-alto', wide && 'kf-largo'].filter(Boolean).join(' '),
-    aoFechar: onClose, aoMontar: dlg => { prepFields(dlg); onMount && onMount(dlg); } });
+/* o foco volta para quem abriu a janela (Anexos, Art. 16, IX). O Kit devolve o foco ao botão que abriu, mas a comanda
+   é redesenhada enquanto a janela está aberta e o botão de antes sai da página; sem isto o foco caía no começo da
+   página. Aqui o app guarda como achar o botão de novo (id ou atributos data-) e foca o botão novo. */
+let sheetFoco = '';
+// como achar de novo um elemento depois que o trecho for redesenhado: o id ou os atributos data-; quando isso não basta
+// (os "Marcar como pago" de cada canhoto são iguais), vale junto o antepassado mais próximo que se distingue
+const chaveSo = el => {
+  if (el.id) return '#' + CSS.escape(el.id);
+  const ds = [...el.attributes].filter(x => x.name.startsWith('data-') && !x.name.startsWith('data-kf-secao')).map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join('');
+  return ds ? el.tagName.toLowerCase() + ds : '';
+};
+const chaveDoFoco = (el, { naJanela = false } = {}) => {
+  if (!el || el === document.body || !el.closest || (!naJanela && el.closest('.kf-ov'))) return '';
+  const k = chaveSo(el); if (!k) return '';
+  if (k.startsWith('#') || document.querySelectorAll(k).length < 2) return k;
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { const kp = chaveSo(p); if (kp && document.querySelectorAll(kp).length === 1) return kp + ' ' + k; }
+  return k;
+};
+function devolverFoco(chave) {
+  if (!chave || KitFacil.dialogo.aberto()) return;
+  const f = document.activeElement; if (f && f !== document.body && document.contains(f)) return;
+  // caixa de texto não recebe o foco sozinha (abriria o teclado do celular: Art. 68, § 5º)
+  const alvo = document.querySelector(chave); if (alvo && alvo.getClientRects().length && !alvo.matches('input:not([type=checkbox]):not([type=radio]), textarea, select')) { try { alvo.focus({ preventScroll: true }); } catch {} }
 }
-function closeSheet(silent) { KitFacil.dialogo.fechar(silent); }
+// redesenha um trecho de uma janela sem perder o foco: volta para o mesmo controle (id ou data-) ou, se ele saiu
+// (o nome que entrou na mesa), para a própria janela; assim o Esc e o Tab continuam valendo nela (Anexos, Art. 16, IX)
+function manterFoco(raiz, fn) {
+  const a = document.activeElement, k = raiz && raiz.contains(a) ? chaveDoFoco(a, { naJanela: true }) : '';
+  const r = fn();
+  if (k && !raiz.contains(document.activeElement)) {
+    const el = raiz.querySelector(k), alvo = el && el.getClientRects().length ? el : raiz.closest('.kf-dlg');
+    if (alvo) { try { alvo.focus({ preventScroll: true }); } catch {} }
+  }
+  return r;
+}
+function openSheet({ title, sub = '', body, foot = '', tall = false, wide = false, onMount, onClose }) {
+  if (!KitFacil.dialogo.aberto()) sheetFoco = chaveDoFoco(document.activeElement);
+  return KitFacil.dialogo.abrir({ titulo: title, sub, corpo: body, pe: foot, classe: [tall && 'kf-alto', wide && 'kf-largo'].filter(Boolean).join(' '),
+    aoFechar: () => { const k = sheetFoco; onClose && onClose(); setTimeout(() => devolverFoco(k), 0); },
+    aoMontar: dlg => {
+      prepFields(dlg); onMount && onMount(dlg);
+      // corpo que rola sem nada focável dentro (o cupom): recebe o foco, para rolar pelo teclado (WCAG 2.1.1)
+      const corpo = dlg.querySelector('.kf-dlg-corpo');
+      if (corpo && !corpo.querySelector('button, a[href], input, select, textarea, summary, [tabindex]')) { corpo.tabIndex = 0; corpo.setAttribute('role', 'region'); corpo.setAttribute('aria-label', title); }
+    } });
+}
+function closeSheet(silent) { const k = sheetFoco; KitFacil.dialogo.fechar(silent); setTimeout(() => devolverFoco(k), 0); }
 // confirmação do Kit (Código, Art. 65, VIII): o botão nomeia a ação
 // todo botão de exclusão é vermelho; a confirmação que exclui, remove ou apaga já vem vermelha do Kit (0.8.0)
 const confirmSheet = (title, text, okLabel, onOk, danger) => KitFacil.dialogo.confirmar({ titulo: title, texto: text, ok: okLabel, perigo: !!danger, aoConfirmar: onOk });
@@ -1222,7 +1276,7 @@ async function shareReceipt(r, b, calc, back) {
   $('#sr-png', s)?.addEventListener('click', async () => saveFile(name + '.png', await canvasBlob(cv)));
   $('#sr-pdf', s)?.addEventListener('click', async e => {
     const btn = e.currentTarget; btn.disabled = true;
-    try { await saveFile(name + '.pdf', await canvasesToPDF([cv])); } catch { KitFacil.avisar('Não foi possível gerar o PDF agora.'); }
+    try { await saveFile(name + '.pdf', await canvasesToPDF([cv])); } catch { KitFacil.avisar(navigator.onLine ? 'Não deu para gerar o PDF. Tente de novo em instantes.' : 'Sem internet, o PDF não sai na primeira vez. Conecte-se e toque em Compartilhar de novo.'); }
     btn.disabled = false;
   });
 }
@@ -1232,7 +1286,7 @@ async function shareAllPDF(b, calc, btn) {
   try {
     const cvs = []; for (const u of calc.units) cvs.push(await receiptCanvas(u, b, calc));
     await saveFile(`cupons-${slug(b.place)}.pdf`, await canvasesToPDF(cvs));
-  } catch { KitFacil.avisar('Não foi possível gerar o PDF agora.'); }
+  } catch { KitFacil.avisar(navigator.onLine ? 'Não deu para gerar o PDF. Tente de novo em instantes.' : 'Sem internet, o PDF não sai na primeira vez. Conecte-se e toque em Compartilhar de novo.'); }
   if (btn) btn.disabled = false;
 }
 
@@ -1345,7 +1399,7 @@ function divisaoLigar(s, d, getIt, setQty, ini) {
   };
   const trocarModo = m => {
     if (m === modo) return;
-    modo = m; $('#lc-modo', s).innerHTML = segModo();
+    modo = m; manterFoco($('#lc-modo', s), () => { $('#lc-modo', s).innerHTML = segModo(); });
     comMovimento($('#lc-lista', s).parentElement, () => {
       $('#lc-lista', s).innerHTML = modo === 'units' ? listaInd() : listaComp();
       if (modo === 'units' && getIt().qty === 1 && marcados.size === 1) un[[...marcados][0]] = 1;
@@ -1444,7 +1498,7 @@ function itemFechadoHTML(it, d) {
     if (dq) t.push(`${dq > 0 ? '+' : ''}${plural(dq, 'unidade', 'unidades')}`); if (df) t.push(`cortesia ${it.fq || 0} → ${fq}`);
     if (!dq && cur.mode === 'units' && JSON.stringify(cur.a) !== JSON.stringify(it.a)) t.push('divisão'); return t.join(' · '); };
   return `<details class="item-d ${sujo ? 'sujo' : ''}" data-kf-secao data-item="${it.id}" ${aberto ? 'open' : ''}>
-    <summary class="it-lin"><span class="it-q">${it.qty}×</span><span class="it-nome"><span>${esc(it.name)}</span><span class="it-tipo">${BRL(it.price).replace('R$', '').trim()} cada · ${esc(tipoItem(it, d))}${it.fq ? ` · ${plural(it.fq, 'cortesia', 'cortesias')}` : ''}</span></span><span class="it-v">${BRL(it.qty * it.price).replace('R$', '').trim()}</span></summary>
+    <summary class="it-lin"><span class="it-q">${it.qty}×</span><span class="it-nome"><span>${esc(it.name)}</span><span class="it-tipo">${[`${BRL(it.price).replace('R$', '').trim()} cada`, esc(tipoItem(it, d)), it.fq ? plural(it.fq, 'cortesia', 'cortesias') : ''].filter(Boolean).map(x => x.length > 20 ? x : `<span class="sem-quebra">${x}</span>`).join(' · ')}</span></span><span class="it-v">${BRL(it.qty * it.price).replace('R$', '').trim()}</span></summary>
     <div class="item-corpo">
       <div class="div-lista">${linhas}</div>
       <div class="div-lin fq-lin"><span class="cs-tx"><span>Cortesia</span></span>
@@ -1530,13 +1584,13 @@ function pessoaNovaSheet() {
     .slice(0, 8).map(p => `<button type="button" class="chip" data-pn-pessoa="${esc(p.name)}">${I.plus}${esc(p.name)}${norm(p.name) === norm(catalog.me) ? ' (você)' : ''}</button>`).join('');
   const turmas = !d.isExample && (catalog.groups || []).length ? `<div class="field field-sel"><label for="pn-turma">Pôr uma turma na mesa</label><select id="pn-turma"><option value="">Escolher turma</option>${[...catalog.groups].sort(ordemNome).map(g => { const falta = g.members.filter(n => !d.people.some(p => norm(p.name) === norm(n))).length; return `<option value="${esc(g.id)}" ${falta ? '' : 'disabled'}>${esc(g.name)} · ${falta ? plural(falta, 'pessoa', 'pessoas') + ' a pôr' : 'todos já na mesa'}</option>`; }).join('')}</select></div>` : '';
   openSheet({ title: 'Quem está na mesa?', body: `<form id="pn-form" style="display:flex;flex-direction:column;gap:12px" autocomplete="off">
-      <div class="row kf-linha"><div class="field grow"><label for="pn-nome">Nome</label><input id="pn-nome" type="text" autocapitalize="words" autocomplete="off" enterkeyhint="next"></div><button class="btn" type="submit" id="pn-add">${I.plus}Adicionar</button></div>
+      <div class="row kf-linha"><div class="field grow"><label for="pn-nome">Nome</label><input id="pn-nome" type="text" autocapitalize="words" autocomplete="off" enterkeyhint="next" placeholder="Nome ou apelido"></div><button class="btn" type="submit" id="pn-add">${I.plus}Adicionar</button></div>
       <div class="chips" id="pn-conhecidos" role="group" aria-label="Pôr na mesa com um toque">${conhecidos()}</div>
       ${turmas}<p class="hint" id="pn-mesa" role="status" style="margin:0">${naMesa()}</p></form>`,
     onMount: s => {
       const inp = $('#pn-nome', s);
       const ligarConhecidos = () => { const box = $('#pn-conhecidos', s); box.innerHTML = conhecidos(); box.hidden = !box.innerHTML; $$('[data-pn-pessoa]', box).forEach(b => b.addEventListener('click', () => { if (addPessoa(b.dataset.pnPessoa)) depois(); })); };
-      const depois = () => { inp.value = ''; $('#pn-mesa', s).innerHTML = naMesa(); ligarConhecidos(); };
+      const depois = () => { inp.value = ''; $('#pn-mesa', s).innerHTML = naMesa(); manterFoco($('#pn-conhecidos', s), ligarConhecidos); };
       ligarConhecidos();
       attachSuggest(inp, () => catalog.people.filter(p => !d.people.some(x => norm(x.name) === norm(p.name)))
         .sort((a, b) => (Uu.people[norm(b.name)] || 0) - (Uu.people[norm(a.name)] || 0) || (b.last || 0) - (a.last || 0)).map(p => ({ label: p.name })), x => { if (addPessoa(x.label)) depois(); });
@@ -1809,7 +1863,7 @@ function mesaCupomSheet() {
 async function compartilharCupomPDF(u, d, c, botao, rows) {
   if (!(await downloadsNS())) { KitFacil.avisar('Compartilhar arquivo não está disponível aqui.'); return; }
   if (botao) botao.disabled = true;
-  try { await saveFile(`cupom-${u ? slug(u.name.replace(/ \+ /g, ' e ')) : 'mesa'}-${slug(d.place)}.pdf`, await canvasesToPDF([await receiptCanvas(u, d, c, rows)])); } catch { KitFacil.avisar('Não foi possível gerar o PDF agora.'); }
+  try { await saveFile(`cupom-${u ? slug(u.name.replace(/ \+ /g, ' e ')) : 'mesa'}-${slug(d.place)}.pdf`, await canvasesToPDF([await receiptCanvas(u, d, c, rows)])); } catch { KitFacil.avisar(navigator.onLine ? 'Não deu para gerar o PDF. Tente de novo em instantes.' : 'Sem internet, o PDF não sai na primeira vez. Conecte-se e toque em Compartilhar de novo.'); }
   if (botao && botao.isConnected) botao.disabled = false;
 }
 // a pessoa na mesa: mudar o nome ou tirar da mesa. O resto (consumo, serviço, pagamento) fica na comanda e em Fechar
@@ -1849,7 +1903,7 @@ function contaSheet() {
     const fqN = d.items.reduce((a, it) => a + (it.fq || 0), 0);
     let aviso = '';
     if (c.payDiff < 0) aviso = `Faltam ${BRL(-c.payDiff)} para cobrir o total. Ajuste quem paga outro valor.`;
-    if (c.payDiff > 0) aviso = `Os valores escolhidos passam ${BRL(c.payDiff)} do total.`;
+    if (c.payDiff > 0) aviso = `Os valores escolhidos passam ${BRL(c.payDiff)} do total. Diminua o valor de quem paga diferente.`;
     const mexe = pagosComDiferenca(d, c);
     const jaPagou = mexe.length ? `<div class="aviso-pago" data-kf-exp="cm-pago" role="status"><b>${I.warn}Isso mexe com quem já pagou</b>${mexe.map(x => `<p><span>${esc(fraseDiferenca(x.u, x.p))}</span></p>`).join('')}<p class="hint">Serviço, couvert e desconto valem para a mesa toda. Acerte a diferença com a pessoa ao fechar a comanda.</p></div>` : '';
     return `${jaPagou}<div class="cs-lista">
@@ -1868,9 +1922,11 @@ function contaSheet() {
     $('#cm-fechar', sh)?.addEventListener('click', () => fecharComanda());
     const box = $('#cm-corpo', sh);
     let chave = '';
-    const pintar = () => { const foco = box.contains(document.activeElement) && document.activeElement.id;
+    // a chave tocada é redesenhada: o foco volta para ela (pelo id ou pelo data-cm), senão cairia fora da janela, e o
+    // Esc e o Tab deixariam de funcionar nela (Anexos, Art. 16, IX)
+    const pintar = () => { const foco = box.contains(document.activeElement) && chaveDoFoco(document.activeElement, { naJanela: true });
       comMovimento(box, () => { box.innerHTML = corpo(); prepFields(box); });
-      const volta = foco && $('#' + CSS.escape(foco), box); if (volta) { try { volta.focus({ preventScroll: true }); } catch {} }
+      const volta = foco && $(foco, box); if (volta) { try { volta.focus({ preventScroll: true }); } catch {} }
       const ck = chave && $(`[data-cm="${chave}"]`, box); chave = ''; if (ck && !MV().off) { const on = ck.checked; ck.checked = !on; void ck.nextElementSibling?.offsetWidth; ck.checked = on; } };
     const refazer = () => { commit({ anchor: false }); pintar(); };
     box.addEventListener('change', e => {
@@ -1934,6 +1990,9 @@ function pixReceber(d, u, c) {
   if (!chave || pg.falta <= 0 || u.members.some(id => norm(c.per[id].person.name) === norm(eu))) return null;
   return { toName: eu, key: chave, value: pg.falta };
 }
+// fechar e reabrir trocam a comanda inteira: o botão tocado sai da tela, e o foco do teclado, que cairia no começo da
+// página, fica no começo da comanda (Anexos, Art. 16, IX)
+const focoNaTela = () => { const f = document.activeElement; if (!f || f === document.body || !document.contains(f)) { try { $('#view').focus({ preventScroll: true }); } catch {} } };
 function fecharComanda() {
   const d = draft, c = compute(d);
   if (d.fechada || corteRodando || !d.items.length || !d.people.length) return;
@@ -1944,7 +2003,7 @@ function fecharComanda() {
   const virar = sem => {
     const d = draft; d.fechada = Date.now();
     canAberto = ''; canValor = ''; barraDe = null; pesAberto = null; itemAberto = null; pesJuntando = false;
-    commit({ anchor: false, semMovimento: sem }); window.scrollTo({ top: 0, behavior: 'instant' });
+    commit({ anchor: false, semMovimento: sem }); window.scrollTo({ top: 0, behavior: 'instant' }); focoNaTela();
   };
   if (corteDireto() || tab !== 'comanda' || !$('#view #groups-card')) return virar(false);
   corteRodando = true; const vez = ++corteVez;
@@ -1952,7 +2011,7 @@ function fecharComanda() {
 }
 function reabrirComanda() {
   const d = draft; if (!d.fechada || corteRodando) return;
-  const virar = sem => { const d = draft; d.fechada = null; canAberto = ''; canValor = ''; barraDe = null; commit({ anchor: false, semMovimento: sem }); window.scrollTo({ top: 0, behavior: 'instant' }); };
+  const virar = sem => { const d = draft; d.fechada = null; canAberto = ''; canValor = ''; barraDe = null; commit({ anchor: false, semMovimento: sem }); window.scrollTo({ top: 0, behavior: 'instant' }); focoNaTela(); };
   if (corteDireto() || tab !== 'comanda' || !$('#view #cf')) return virar(false);
   corteRodando = true; const vez = ++corteVez;
   subirAoTopo(() => { if (vez !== corteVez) return; if (!draft.fechada || tab !== 'comanda' || !$('#view #cf')) { corteRodando = false; return; } try { corteReabrir(() => virar(true)); } catch (e) { console.warn('corte', e); corteLimpar(); if (draft.fechada) virar(false); } });
@@ -2192,7 +2251,7 @@ function canhotoHTML(d, u, i, c) {
 function fechadaHTML(d, c) {
   const falta = faltaReceber(d, c), troco = trocoDevolver(d, c), rec = recebidoDe(d, c), f = c.total > 0 ? Math.max(0, Math.min(1, rec / c.total)) : 0;
   const tudo = algumPago(d) && !falta;
-  const aviso = c.payDiff < 0 ? `<div class="status warn" data-kf-exp="cf-aviso">${I.warn}<span>Faltam ${BRL(-c.payDiff)} para cobrir o total. Ajuste quem paga valor diferente.</span></div>` : c.payDiff > 0 ? `<div class="status warn" data-kf-exp="cf-aviso">${I.warn}<span>Os valores escolhidos passam ${BRL(c.payDiff)} do total.</span></div>` : '';
+  const aviso = c.payDiff < 0 ? `<div class="status warn" data-kf-exp="cf-aviso">${I.warn}<span>Faltam ${BRL(-c.payDiff)} para cobrir o total. Ajuste quem paga valor diferente.</span></div>` : c.payDiff > 0 ? `<div class="status warn" data-kf-exp="cf-aviso">${I.warn}<span>Os valores escolhidos passam ${BRL(c.payDiff)} do total. Diminua o valor de quem paga diferente.</span></div>` : '';
   return `
     ${d.isExample ? `<div class="banner ex-banner"><span><b>Comanda de exemplo</b></span><span class="grp"><button class="btn small ghost" id="ex-guide">Guia</button><button class="btn small ghost" id="clear-example">Sair</button></span></div>` : ''}
     ${d.savedAt ? `<div class="banner"><span>Esta comanda já está no histórico. As alterações são guardadas quando você salvar de novo.</span><button class="btn small ghost" id="new-bill-top">Encerrar edição</button></div>` : ''}
@@ -2668,7 +2727,7 @@ async function restaurarCopiaConta(f) {
   KitFacil.dialogo.confirmar({ titulo: 'Restaurar a cópia?', ok: 'Restaurar', perigo: true,
     texto: `A cópia de ${quando} tem ${plural(d.bills.length, 'comanda salva', 'comandas salvas')} e ${plural(ppl, 'pessoa cadastrada', 'pessoas cadastradas')}. O histórico e os cadastros deste aparelho${SY.ligada() ? ' e dos aparelhos sincronizados' : ''} serão substituídos.`,
     aoConfirmar: () => {
-      bills = d.bills.map(migrate).sort(ordemBills);
+      bills = listaDeFora(d.bills).map(migrate).sort(ordemBills);
       catalog = fixCatalog(d.catalog);
       store.saveBill(); store.saveCatalog();
       const real = draft.isExample ? loadRealDraft() : draft;

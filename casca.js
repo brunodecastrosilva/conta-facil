@@ -43,6 +43,11 @@ function render(opts = {}) {
     const el = from && $(from);
     if (el) anc = { to: opts.anchor?.to || from, y: el.getBoundingClientRect().top };
   }
+  // o foco do teclado fica no lugar: a tela é redesenhada inteira a cada toque, e o botão tocado (ou o seu sucessor)
+  // recebe o foco de volta; sem isto o foco caía no começo da página a cada ação (Anexos, Art. 16, III e IX).
+  // Caixa de texto não volta a ser focada sozinha (abriria o teclado do celular: Art. 68, § 5º).
+  const ativo = document.activeElement, vw = $('#view');
+  const focoAntes = !opts.preserve && ativo && ativo !== vw && vw.contains(ativo) && !ativo.matches('input:not([type=checkbox]):not([type=radio]), textarea, select') ? chaveDoFoco(ativo) : '';
   // ao receber mudanças de outras pessoas, mantém o que você está digitando
   let keep = null, focusId = null, sel = null;
   if (opts.preserve) {
@@ -69,6 +74,10 @@ function render(opts = {}) {
   if (keep) {
     Object.entries(keep).forEach(([id, val]) => { const i = document.getElementById(id); if (i) i.value = val; });
     if (focusId) { const f = document.getElementById(focusId); if (f) { f.focus({ preventScroll: true }); try { sel && f.setSelectionRange(sel[0], sel[1]); } catch {} } }
+  }
+  if (focoAntes && !trocou && (document.activeElement === document.body || !document.contains(document.activeElement))) {
+    const el = $(focoAntes), alvo = el && el.getClientRects().length ? el : vw;
+    try { alvo.focus({ preventScroll: true }); } catch {}
   }
   if (anc) { const el = $(anc.to); if (el) { const dy = el.getBoundingClientRect().top - anc.y; if (Math.abs(dy) > 1) window.scrollBy(0, dy); } }
   mostrarItemNovo();

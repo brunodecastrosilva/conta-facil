@@ -134,7 +134,7 @@ function tampaNova(lista, aoFechar) {
   openSheet({ title: 'Tampinha nova', onClose: () => { if (aoFechar) aoFechar(); else setTimeout(tampaFilaMostrar, 500); }, body: `<div class="tn"><div class="o3d-cai">${tampa3dHTML(t)}</div>
       <b class="tn-nome">${esc(t.nome)}</b><p class="hint">${esc(t.fez || t.como)} +${XP.tampinha} pontos.</p>
       ${resto.length ? `<p class="tn-mais">E mais ${plural(resto.length, 'tampinha', 'tampinhas')}: ${esc(resto.map(x => x.nome).join(', '))}.</p>` : ''}</div>`,
-    foot: `<button type="button" class="btn ghost" id="tn-ver">Ver a coleção</button><button type="button" class="btn" id="tn-ok">Boa</button>`,
+    foot: `<button type="button" class="btn ghost" id="tn-ver">Ver a coleção</button><button type="button" class="btn" id="tn-ok">Continuar</button>`,
     onMount: s => { const g = girar3d(s, { auto: false, inicio: semMovimento() ? -0.4 : 0 }); if (g && !semMovimento()) g.peteleco(2); $('#tn-ok', s).onclick = () => closeSheet(); $('#tn-ver', s).onclick = () => { closeSheet(true); irPara('tampinhas'); }; } });
 }
 function tampaSheet(t) {
@@ -181,7 +181,9 @@ function sorteioSheet() {
   const dentro = new Set(naMesa.slice(0, MAX));
   let ang = 0, girando = false;
   const nomes = () => lista.filter(n => dentro.has(n));
-  const roda = () => { const L = nomes(), n = L.length; return L.map((nm, i) => `<span class="gf-nome" data-i="${i}" style="--a:${(360 / n) * i}deg"><span>${esc(nm.split(' ')[0])}</span></span>`).join(''); };
+  // no ponteiro vai o primeiro nome; quando dois começam igual (Ana e Ana Beatriz), vai o nome com o sobrenome, para não haver duas "Ana"
+  const rotulo = (nm, L) => { const p = nm.split(' ')[0]; return L.filter(x => norm(x.split(' ')[0]) === norm(p)).length > 1 ? nm.split(' ').slice(0, 2).join(' ') : p; };
+  const roda = () => { const L = nomes(), n = L.length; return L.map((nm, i) => `<span class="gf-nome" data-i="${i}" style="--a:${(360 / n) * i}deg"><span>${esc(rotulo(nm, L))}</span></span>`).join(''); };
   const chips = () => lista.map(n => `<button type="button" class="kf-escolha" data-gf-n="${esc(n)}" aria-pressed="${dentro.has(n)}">${esc(n)}</button>`).join('');
   const frase = () => { const n = nomes().length; return n < 2 ? 'Escolha duas pessoas ou mais.' : `${n} no sorteio.`; };
   openSheet({ title: 'Sortear alguém da mesa', onClose: () => setTimeout(tampaFilaMostrar, 500), body: `<div class="gf">
@@ -193,7 +195,7 @@ function sorteioSheet() {
     onMount: s => {
       $('#gf-x', s).onclick = () => closeSheet();
       const go = $('#gf-go', s), g = $('#gf-ponteiro', s), res = $('#gf-res', s), quem = $('#gf-quem', s);
-      const pintar = () => { $('#gf-roda', s).innerHTML = roda(); quem.innerHTML = chips(); res.textContent = frase(); go.toggleAttribute('disabled', nomes().length < 2); go.textContent = 'Sortear'; };
+      const pintar = () => { $('#gf-roda', s).innerHTML = roda(); manterFoco(quem, () => { quem.innerHTML = chips(); }); res.textContent = frase(); go.toggleAttribute('disabled', nomes().length < 2); go.textContent = 'Sortear'; };
       pintar();
       quem.addEventListener('click', e => {
         const b = e.target.closest('[data-gf-n]'); if (!b || girando) return; const n = b.dataset.gfN;

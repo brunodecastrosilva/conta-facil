@@ -212,6 +212,8 @@ body.is-dragging.drag-out .dv-add.drop-on{background:color-mix(in srgb,var(--dan
 .cmd-una .avatar{display:none!important}
 .cmd-una .who-name{gap:6px;font-size:14px;font-weight:600}
 .cmd-una .who-name .hint{font-weight:400}
+/* no papel, o nome inteiro quebra a linha, como na lista de pessoas: "Ana Beatriz de Souza Albuquer…" não serve para conferir */
+.cmd-una .who-name span,.cmd-mesa .who-name span{white-space:normal;overflow:visible;overflow-wrap:anywhere}
 .cmd-una .unit-btns{gap:6px}
 .cmd-una .unit-btns button,.cmd-una .btn{min-height:44px;height:44px;min-width:48px;padding:0 12px;border-radius:6px;background:transparent!important;color:var(--paper-ink)!important;box-shadow:inset 0 0 0 1.5px var(--paper-ink)!important;font-size:13px;font-weight:600;gap:6px}
 .cmd-una .btn .i{width:16px;height:16px}
@@ -446,6 +448,8 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .pending-bar .grp{display:flex;gap:6px}
 .hero{background:var(--green);color:var(--green-ink);border-radius:var(--kf-r-lg);padding:20px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
 .card.current{box-shadow:inset 0 0 0 2px var(--mustard),var(--shadow)}
+/* cada pedaço da linha de detalhe quebra inteiro ("entre todos" não se parte em "entre" e "todos") */
+.sem-quebra{white-space:nowrap}
 .so-leitor{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .price-hint{margin:0;font-size:12.5px;color:var(--green)}
 .price-hint.other{color:var(--mustard-ink);background:var(--mustard-soft);border-radius:8px;padding:6px 10px}
