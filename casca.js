@@ -58,6 +58,7 @@ function render(opts = {}) {
   if (!draft.active && tab === 'comanda') tab = 'inicio';
   if (tab === 'tampinhas' && !jogoLigado()) tab = 'mais';
   if (!TELAS[tab] && tab !== 'ajustes') tab = 'inicio';
+  try { if (tab !== 'ajustes') sessionStorage.setItem('contafacil.aba', tab); } catch {}
   pintarNav();
   const v = $('#view'), fn = tab === 'ajustes' ? viewAjustes : TELAS[tab];
   $('.wrap').classList.toggle('largo', tab === 'ajustes');
@@ -76,7 +77,11 @@ function render(opts = {}) {
     if (focusId) { const f = document.getElementById(focusId); if (f) { f.focus({ preventScroll: true }); try { sel && f.setSelectionRange(sel[0], sel[1]); } catch {} } }
   }
   if (focoAntes && !trocou && (document.activeElement === document.body || !document.contains(document.activeElement))) {
-    const el = $(focoAntes), alvo = el && el.getClientRects().length ? el : vw;
+    // 1.14.13: se o controle saiu (o "Marcar como pago" vira o selo PAGO), o foco fica no mesmo trecho (o canhoto),
+    // no primeiro controle dele, e não volta para o começo da tela
+    const visivel = e => e && e.getClientRects().length ? e : null, sp = focoAntes.lastIndexOf(' ');
+    let trecho = null; try { trecho = sp > 0 ? $(focoAntes.slice(0, sp)) : null; } catch {} // nome com espaço não é trecho
+    const alvo = visivel($(focoAntes)) || visivel(trecho && trecho.querySelector('button:not([disabled]), a[href], [tabindex="0"]')) || vw;
     try { alvo.focus({ preventScroll: true }); } catch {}
   }
   if (anc) { const el = $(anc.to); if (el) { const dy = el.getBoundingClientRect().top - anc.y; if (Math.abs(dy) > 1) window.scrollBy(0, dy); } }
@@ -106,6 +111,8 @@ const viewAjustes = {
     const pessoas = [...catalog.people].sort(ordemNome), s = jogoEstado();
     const chave = (id, on, titulo, sub) => `<label class="aj-chave"><span class="lin-tx"><b>${titulo}</b><small>${sub}</small></span><span class="kf-chave"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span class="kf-chave-trilho"></span></span></label>`;
     return KitFacil.ajustes.html({
+      // 1.14.13: volta para a tela de onde veio (no celular não há trilho, e o Mais é o caminho de ida)
+      antes: `<button type="button" class="voltar" id="aj-sair">${I.back}${esc(TITULOS[tabAntesAjustes] || 'Voltar')}</button>`,
       extras: {
         conta: `<div class="kf-bloco"><h3>Você nas comandas</h3>
           <form id="aj-me-f" class="field" autocomplete="off"><label for="aj-me">Seu nome</label>
@@ -120,6 +127,7 @@ const viewAjustes = {
   },
   bind(v) {
     KitFacil.ajustes.ligar(v);
+    $('#aj-sair', v)?.addEventListener('click', () => fecharAjustes());
     $('#aj-me-f', v)?.addEventListener('submit', e => { e.preventDefault(); const el = $('#aj-me', v), eu = definirEu(el.value); el.value = eu; el.blur();
       KitFacil.ajustes.resumo('conta', eu ? `Você é ${eu}` : 'Sem cadastro · dados neste aparelho'); KitFacil.avisar(eu ? `Pronto: você é ${eu}.` : 'Nome desmarcado.'); jogoConferir(); });
     $('#aj-jogo', v)?.addEventListener('change', e => { jogo.off = !e.target.checked; jogoSalvar(); pintarNav(); const s = jogoEstado(); KitFacil.ajustes.resumo('comandas', jogoLigado() ? `Nível ${s.nivel} · ${s.ganhas.length} de ${TAMPINHAS.length} tampinhas` : 'Tampinhas desligadas'); KitFacil.avisar(jogoLigado() ? 'Tampinhas e níveis ligados.' : 'Tampinhas e níveis desligados.'); });

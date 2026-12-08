@@ -161,6 +161,8 @@ body.is-dragging.drag-out .dv-add.drop-on{background:color-mix(in srgb,var(--dan
   --green:var(--paper-ink);--green-ink:var(--paper);--mustard-soft:color-mix(in srgb,#D3931A 22%,var(--paper));--mustard-ink:var(--paper-ink);
   --danger:#A3291F;--kf-ink:var(--paper-ink);--kf-muted:var(--paper-muted);--kf-line:var(--paper-line);--kf-surface:var(--paper);--kf-accent:var(--paper-ink);--kf-bad:#A3291F}
 .cmd-mesa *{font-family:var(--f-cupom)!important}
+/* 1.14.13: frases de orientação (o que falta, como dividir) ficam na letra de leitura; a letra de cupom fica para valores e nomes */
+.cmd-mesa .item-corpo .hint,.cmd-mesa .pending-bar,.cmd-mesa .pending-bar *{font-family:var(--f-body)!important}
 .cmd-mesa .avatar,.kf-dlg .avatar,.kf-dlg-x .avatar{display:none!important}
 .dv-nome>span:first-child{font-weight:600;font-size:15px}
 .cmd-mesa .who-name{gap:6px;font-size:14px;font-weight:600}
@@ -260,12 +262,12 @@ button.papel{cursor:pointer}
 .cmd-una .item-d{transition:background-color .2s var(--ease,ease)}
 .cmd-una .item-d[open]{background:color-mix(in srgb,var(--paper-ink) 5%,transparent);margin-inline:-10px;padding-inline:10px;border-radius:6px}
 .cmd-una .item-d[open].sujo{background:color-mix(in srgb,var(--mustard) 12%,transparent)}
-.cmd-una .item-d[open]>.it-lin::after{transform:rotate(-135deg);margin-top:4px}
+.cmd-una .item-d[open]>.it-lin::after{transform:translateY(3px) rotate(-135deg)}
 .fim-acoes .fechar-btn{flex:1;min-height:48px;gap:8px}
 .fim-acoes .fechar-btn .i{width:20px;height:20px}
 @media (prefers-reduced-motion:reduce){.cmd-una .item-d{transition:none}}
-.cmd-una .dv-lin::after{transform:rotate(45deg);margin-top:-4px;transition:transform .2s}
-.cmd-una .dv-lin[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:4px}
+.cmd-una .dv-lin::after{transform:translateY(-3px) rotate(45deg)}
+.cmd-una .dv-lin[aria-expanded="true"]::after{transform:translateY(3px) rotate(-135deg)}
 .cmd-una .dv-lin[aria-expanded="true"]{background:color-mix(in srgb,var(--paper-ink) 5%,transparent);border-bottom-style:dotted}
 .dv-atalhos{background:color-mix(in srgb,var(--paper-ink) 5%,transparent);border-bottom:1px dashed var(--paper-line);padding:2px 10px 12px;margin-inline:-10px;font-family:var(--f-cupom);color:var(--paper-ink);animation:paEntra .22s var(--ease,ease) both}
 .cmd-una .dv-lin[aria-expanded="true"]{margin-inline:-10px;padding-inline:10px}
@@ -320,9 +322,8 @@ body.is-dragging.drag-out .cmd-una .dv-add .it-q.ma-add{display:none}
 .cmd-una .dv-pes{transition:background-color .2s}
 .cmd-una .dv-pes[open]{background:color-mix(in srgb,var(--paper-ink) 5%,transparent);margin-inline:-10px;padding-inline:10px;border-radius:6px}
 .cmd-una .dv-pes[open]>.dv-lin{border-bottom-style:dotted}
-.cmd-una .dv-lin::after,.cmd-una .item-d>.it-lin::after{transition:transform .3s var(--ease,ease),margin-top .3s}
-.cmd-una .dv-pes[open]:not(.kf-secao-fechando)>.dv-lin::after,.cmd-una .item-d[open]:not(.kf-secao-fechando)>.it-lin::after{transform:rotate(-135deg);margin-top:4px}
-.cmd-una .dv-pes.kf-secao-fechando>.dv-lin::after,.cmd-una .item-d.kf-secao-fechando>.it-lin::after{transform:rotate(45deg);margin-top:-4px}
+.cmd-una .dv-pes[open]:not(.kf-secao-fechando)>.dv-lin::after,.cmd-una .item-d[open]:not(.kf-secao-fechando)>.it-lin::after{transform:translateY(3px) rotate(-135deg)}
+.cmd-una .dv-pes.kf-secao-fechando>.dv-lin::after,.cmd-una .item-d.kf-secao-fechando>.it-lin::after{transform:translateY(-3px) rotate(45deg)}
 .cmd-una .dv-atalhos{background:none;margin-inline:0;padding-inline:0;border-bottom:0;animation:none}
 .cmd-una .dv-nome>span:first-child,.cmd-una .it-nome>span:first-child,.cmd-una .dv-v,.cmd-una .it-v{font-size:15px;font-weight:600}
 .cmd-una .dv-n,.cmd-una .item-d>.it-lin>.it-q,.cmd-una .dv-lin>.dv-n{font-size:13px;font-weight:600}
@@ -671,8 +672,8 @@ body:has(#cf-trava) .cf-can,#cf-palco>*{will-change:transform,opacity}
 .cf-can::before{content:"";position:absolute;left:0;right:0;top:-3px;bottom:-3px;z-index:-1;background:var(--paper);clip-path:var(--rasgo);pointer-events:none}
 .cf-cabeca::after{top:calc(100% - 1px);bottom:auto;height:7px;background:var(--paper)!important;background-image:none!important;clip-path:var(--rasgo-pe)}
 .cf-lin{display:grid;grid-template-columns:34px 1fr auto 14px;gap:8px;align-items:baseline;width:calc(100% - 32px);margin:0 16px;min-height:48px;padding:10px 0;border:0;border-bottom:1px dashed var(--paper-line);background:none;color:var(--paper-ink);text-align:left;cursor:pointer;font:inherit}
-.cf-lin::after{content:"";width:7px;height:7px;border-right:2px solid var(--paper-muted);border-bottom:2px solid var(--paper-muted);justify-self:end;align-self:center;transform:rotate(45deg);margin-top:-4px;transition:transform .3s var(--ease,ease),margin-top .3s}
-.cf-lin[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:4px}
+.cf-lin::after{content:"";width:7px;height:7px;border-right:2px solid var(--paper-muted);border-bottom:2px solid var(--paper-muted);justify-self:end;align-self:center;transform:translateY(-3px) rotate(45deg);transition:transform .3s var(--ease,ease)}
+.cf-lin[aria-expanded="true"]::after{transform:translateY(3px) rotate(-135deg)}
 .cf-lin:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
 @media (hover:hover){.cf-lin:hover{background:color-mix(in srgb,var(--paper-ink) 4%,transparent)}}
 .cf-lin .cf-num{font-size:13px;font-weight:600;color:var(--paper-muted)}

@@ -153,6 +153,13 @@ pelo app em `aplicar`.
 
 ## Mudanças do kit
 
+- **0.9.4 · 08/12/2026** (Código 0.15.2; auditoria G-1 a G-11 do Conta Fácil 1.14.10): os textos da Opinião, da
+  Privacidade, do Apagar tudo e do Presente deixam de dizer "opcional", "se quiser" e "se você preencher" (o que não é
+  obrigatório já se mostra assim, sem rótulo); o campo de dinheiro e o de porcentagem só levam o cursor ao fim quando nada
+  está selecionado (antes, selecionar tudo e apagar tirava só o último número); o subtítulo das linhas de Ajustes quebra a
+  linha em vez de cortar com reticências; `ajustes.html({ antes })` aceita um HTML antes do título da lista (o Conta
+  Fácil põe ali o "‹ Mais", para voltar de onde veio). O `verificar.mjs` aceita a fonte guardada no próprio app
+  (`@font-face` com arquivo local), além do Google Fonts (Anexo II).
 - **0.9.3 · 08/12/2026** (Código 0.15.2; auditoria G-4 do Guitarra Fácil 0.11.1): os segmentos têm 44 px de altura
   (`--kf-seg-h`), a área de toque mínima do Anexo IX, Art. 16; antes, 40 px. O resumo do Guitarra Fácil em `FAMILIA`
   passa a ser "Suas playlists, todas as escalas e a técnica em dia."

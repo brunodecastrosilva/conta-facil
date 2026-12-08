@@ -190,7 +190,7 @@ function sorteioSheet() {
       <div class="gf-mesa" id="gf-mesa"><div class="gf-roda" id="gf-roda">${roda()}</div><div class="gf-ponteiro" id="gf-ponteiro">${PONTEIRO_SVG}</div></div>
       <p class="gf-res" id="gf-res" role="status" aria-live="polite">${frase()}</p>
       <div class="gf-quem" id="gf-quem" role="group" aria-label="Quem entra no sorteio">${chips()}</div>
-      <form class="gf-add" id="gf-add" autocomplete="off"><label class="so-leitor" for="gf-novo">Outro nome</label><input id="gf-novo" type="text" autocapitalize="words" maxlength="40" placeholder="Outro nome" enterkeyhint="done"><button type="submit" class="btn small ghost" aria-label="Pôr este nome no sorteio">${I.plus}</button></form></div>`,
+      <form class="gf-add" id="gf-add" autocomplete="off"><label class="kf-rotulo gf-add-r" for="gf-novo">Pôr outro nome no sorteio</label><input id="gf-novo" type="text" autocapitalize="words" maxlength="40" placeholder="Nome ou apelido" enterkeyhint="done"><button type="submit" class="btn small ghost" aria-label="Pôr este nome no sorteio">${I.plus}</button></form></div>`,
     foot: `<button type="button" class="btn ghost" id="gf-x">Fechar</button><button type="button" class="btn ambar" id="gf-go">Sortear</button>`,
     onMount: s => {
       $('#gf-x', s).onclick = () => closeSheet();

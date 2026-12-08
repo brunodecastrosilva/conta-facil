@@ -1,6 +1,6 @@
 /* Conta Fácil · motor do app: modelo, contas, Pix, cupons, sincronização e a tela da comanda.
    As outras telas ficam em telas.js; níveis e tampinhas, em jogo.js; moldura, abertura e guia, em casca.js. */
-const VERSAO = '1.14.12';
+const VERSAO = '1.14.13';
 const APP_URL = location.origin + location.pathname;
 
 /* ---------- utilidades ---------- */
@@ -256,8 +256,16 @@ function compute(d) {
     // quem já pagou fica com a sua parte: a diferença dos outros é dividida só entre quem ainda vai pagar
     const jaPagou = id => !!(d.pagos && d.pagos[id]), ja = free.filter(jaPagou), aindaNao = free.filter(id => !jaPagou(id));
     if (ja.length && aindaNao.length) {
-      ja.forEach(id => { paidBy[id] += share[id]; left -= share[id]; });
-      const al = allocate(Math.max(0, left), aindaNao.map(id => share[id])); aindaNao.forEach((id, i) => paidBy[id] += al[i]);
+      const jaTotal = ja.reduce((a, id) => a + share[id], 0);
+      if (left >= jaTotal) {
+        ja.forEach(id => { paidBy[id] += share[id]; });
+        const al = allocate(left - jaTotal, aindaNao.map(id => share[id])); aindaNao.forEach((id, i) => paidBy[id] += al[i]);
+      } else {
+        // 1.14.13: quem paga a mais cobre mais do que falta a quem ainda não pagou. Antes o app travava ("os valores
+        // passam do total"); agora quem ainda não pagou fica com zero e quem já pagou recebe de volta a sobra, na
+        // proporção da parte de cada um: o canhoto mostra quanto devolver (Regras, Art. 8º, II e V)
+        const al = allocate(Math.max(0, left), ja.map(id => share[id])); ja.forEach((id, i) => paidBy[id] += al[i]);
+      }
     } else { const al = allocate(left, free.map(id => share[id])); free.forEach((id, i) => paidBy[id] += al[i]); }
   }
   const paidSum = ids.reduce((a, id) => a + paidBy[id], 0);
@@ -337,7 +345,9 @@ const fixCatalog = c => { c = isObj(c) ? c : {}; const lista = v => (Array.isArr
 let catalog = fixCatalog(LS.get('catalog', {}));
 const listaDeFora = v => (Array.isArray(v) ? v : []).filter(isObj);
 let bills = listaDeFora(LS.get('bills', [])).map(migrate);
-let tab = /^#m[a-z0-9]{6,16}$/.test(location.hash || '') ? 'comanda' : 'inicio';
+// 1.14.13: recarregar a página (ou o sistema reabrir o app) volta à mesma tela, não à Início
+const abaGuardada = () => { try { const t = sessionStorage.getItem('contafacil.aba'); return ['inicio', 'comanda', 'historico', 'tampinhas', 'cadastros', 'mais'].includes(t) ? t : ''; } catch { return ''; } };
+let tab = /^#m[a-z0-9]{6,16}$/.test(location.hash || '') ? 'comanda' : (abaGuardada() || 'inicio');
 
 /* ---------- sincronização entre aparelhos (Kit Fácil) ---------- */
 // Vão para a nuvem o histórico (comandas salvas) e os cadastros (pessoas, chaves Pix, produtos e preços por local).
@@ -434,6 +444,13 @@ function aplicarSync(R) {
 /* O Kit Fácil cuida do que é comum e não aparece no desenho: sincronização, avaliação, apoio, cópia de segurança,
    Ajustes, janelas e avisos. A abertura (onboarding) e o guia são os do próprio app (abertura em casca.js). */
 const NOVIDADES = [
+  { versao: '1.14.13', itens: [
+    'Quem já pagou e a conta diminuiu vê quanto recebe de volta, em vez de um aviso',
+    'Recarregar a página volta à mesma tela',
+    'Ajustes ganhou o caminho de volta para o Mais',
+    'Com internet lenta, o app abre pela cópia guardada em vez de ficar esperando',
+    'As letras do app vêm do próprio app: nenhum pedido ao Google ao abrir',
+  ] },
   { versao: '1.14.12', itens: ['Os botões de escolha lado a lado ficaram mais altos (44 px), mais fáceis de acertar com o dedo.'] }, { versao: '1.14.11', itens: [
     'A apresentação cabe em celular pequeno: o campo do nome não cobre mais os botões',
     'O PDF do cupom e as fontes funcionam sem internet também depois de atualizar o app',
@@ -819,7 +836,7 @@ function lineDetail(l) {
 // o que cada pessoa vai fazer: pagar ao local, passar a diferença para alguém ou receber
 function planOf(c, pid) {
   const p = c.per[pid], name = id => c.per[id].person.name, L = [];
-  if (p.paid > 0) L.push({ k: 'place', v: p.paid, t: `paga ${BRL(p.paid)} ao local` });
+  if (p.paid > 0) L.push({ k: 'place', v: p.paid, t: `paga ${BRL(p.paid)} à casa` });
   c.transfers.filter(t => t.from === pid).forEach(t => L.push({ k: 'out', v: t.value, to: t.to, t: `paga ${BRL(t.value)} para ${name(t.to)}` }));
   c.transfers.filter(t => t.to === pid).forEach(t => L.push({ k: 'in', v: t.value, from: t.from, t: `recebe ${BRL(t.value)} de ${name(t.from)}` }));
   return L;
@@ -832,7 +849,7 @@ function payRows(r, c) {
   const debts = pixDebts(c).filter(x => x.unit === r.id);
   const rows = [];
   u.members.forEach(pid => planOf(c, pid).forEach(x => {
-    const what = x.k === 'place' ? 'paga ao local' : x.k === 'out' ? 'paga para ' + name(x.to) : 'recebe de ' + name(x.from);
+    const what = x.k === 'place' ? 'paga à casa' : x.k === 'out' ? 'paga para ' + name(x.to) : 'recebe de ' + name(x.from);
     rows.push({ t: 'pair', left: multi ? first(pid) + ' ' + what : cap(what), right: BRL(x.v), tone: x.k === 'in' ? 'in' : '' });
     const k = x.k === 'out' && pixOf(name(x.to));
     if (k) rows.push({ t: 'detail', text: 'Pix: ' + pixBonita(k), qr: debts.length === 1 ? debts.find(z => z.pid === pid && z.toName === name(x.to)) : null });
@@ -2387,14 +2404,14 @@ const viewComanda = {
             return `<details class="dv-pes" data-kf-secao data-pes="${u.id}" ${pesAberto === u.id ? 'open' : ''}><summary class="dv-lin dv-grupo ${cls}" data-unit="${u.id}" data-drop="g:${u.id}" data-grupo="${u.id}">
               <span class="dv-n">${n}</span><span class="dv-nome"><span>${esc(u.name)}</span><span class="dv-obs">cupom compartilhado${cupomSaiu(d, u) ? ' · saiu da mesa' : ''}</span>${u.members.map(m => `<span class="dv-mem"><span>${esc(nm(m))}</span><span>${brl(calc.per[m].total)}</span></span>`).join('')}</span><span class="dv-v">${brl(u.total)}</span>${selo}<span class="so-leitor">${fala}. Mostrar atalhos</span></summary>${atalhosPessoaHTML(u, calc, d)}</details>`;
           }).join('')}
-          <button type="button" class="it-novo dv-add" id="add-pessoa" data-drop="out"><span class="it-q ma-add">+</span><span class="ma-add">${d.people.length ? 'Pessoa' : 'Adicionar quem está na mesa'}</span><span class="it-q ma-des">×</span><span class="ma-des">Desfazer o cupom compartilhado</span><span></span></button>
+          <button type="button" class="it-novo dv-add" id="add-pessoa" data-drop="out"><span class="it-q ma-add">+</span><span class="ma-add">${d.people.length ? 'Adicionar pessoa' : 'Adicionar quem está na mesa'}</span><span class="it-q ma-des">×</span><span class="ma-des">Desfazer o cupom compartilhado</span><span></span></button>
         </div>
 
         <div class="cu-sec cmd-mesa-in">
           <div class="cu-tit">PEDIDOS${d.items.length ? ` · ${d.items.length}` : ''}${abertosN ? ` · ${abertosN} sem divisão` : ''}</div>
           <div class="cm-col" aria-hidden="true"><span>QTD</span><span>ITEM</span><span>VALOR</span></div>
           ${d.items.length ? `<div class="items">${itemsHTML}</div>` : ''}
-          <button type="button" class="it-novo" id="it-novo"><span class="it-q">+</span><span>${d.items.length ? 'Novo item' : 'Lançar o primeiro item'}</span></button>
+          <button type="button" class="it-novo" id="it-novo"><span class="it-q">+</span><span>${d.items.length ? 'Lançar item' : 'Lançar o primeiro item'}</span></button>
         </div>
 
         <button type="button" class="cm-pe" id="cm-pe">

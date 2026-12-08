@@ -319,7 +319,7 @@ textarea.kf-entrada{min-height:110px;resize:vertical}
 .kf-aj-ic .kf-i{width:21px;height:21px}
 .kf-aj-tx{display:flex;flex-direction:column;min-width:0}
 .kf-aj-tx b{font-weight:700;font-size:var(--kf-t-corpo);line-height:1.25}
-.kf-aj-tx small{font-size:13.5px;color:var(--kf-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kf-aj-tx small{font-size:13.5px;line-height:1.35;color:var(--kf-muted);overflow-wrap:anywhere}
 .kf-aj-item > .kf-i{color:var(--kf-muted)}
 @media (hover:hover){.kf-aj-item:hover{background:var(--kf-surface-2)}}
 .kf-aj-versao{margin:16px 4px 0;font-size:13px;color:var(--kf-muted)}

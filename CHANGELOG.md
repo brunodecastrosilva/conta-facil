@@ -3,6 +3,20 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.14.13 · 2026-12-08
+
+Correções e melhorias apontadas na auditoria G-1 a G-11 da 1.14.10 (pedido do Bruno: "Faça todas as correções e melhorias apontadas"), com o Kit Fácil 0.9.4:
+
+- **Troco de quem já pagou** (Regras, Art. 8º, II e V): quando quem ainda não pagou paga a mais e a conta de quem já pagou fica menor que o que essa pessoa deu, o canhoto mostra "pagou X · devolver Y", em vez de travar com o aviso de valor maior que a conta.
+- **Fontes no próprio app** (`fonts/`, licença OFL): o app não pede mais nada ao Google Fonts ao abrir (o Google deixava de ver o endereço IP de quem usa), e a política de segurança (CSP) fechou `fonts.googleapis.com` e `fonts.gstatic.com`.
+- **Internet lenta:** se a rede não responde em 4 s, o app abre pela cópia guardada; nos 10 s seguintes, os outros arquivos vêm da mesma cópia, para nunca juntar versão nova com antiga.
+- **Kit Fácil 0.9.4:** os textos da Opinião, da Privacidade, do Apagar tudo e do Presente sem "opcional"/"se quiser"; o campo de dinheiro não tira mais só o último número quando tudo está selecionado; os subtítulos dos Ajustes quebram a linha em vez de cortar.
+- Ajustes com "‹ Mais" (volta para a tela de onde veio); recarregar a página volta à mesma tela.
+- Depois de "Marcar como pago", o foco fica no mesmo canhoto (antes voltava para o começo da tela).
+- Textos: "paga R$ X à casa" (era "ao local"), "Adicionar pessoa" e "Lançar item" (eram "Pessoa" e "Novo item"), rótulo visível "Pôr outro nome no sorteio".
+- Conta da mesa: as frases de orientação ficam na letra de leitura; valores e nomes seguem na letra de cupom.
+- Setas que abrem e fecham giram sem mexer no layout (translate em vez de margem); "Produtos" com o número na mesma linha em tela de 320 px; o "Pular para o conteúdo" tem 44 px.
+
 ## 1.14.12 · 2026-12-08
 
 Kit Fácil 0.9.3 e Código 0.15.2, vindos da auditoria do Guitarra Fácil (pedido do Bruno: "Corrija os 3 pontos"):

@@ -693,7 +693,7 @@ test('1.4.0: Editar só muda o nome ou tira da mesa; valor diferente fica no can
   await esperar(() => p.evaluate(ana => draft.custom[ana] === 1000, ana));
   assert.equal(await p.evaluate(ana => draft.custom[ana], ana), 1000);
   await p.click(`${CAN} [data-can-cupom]`); await p.locator('.kf-dlg .receipt').waitFor();
-  assert.match(await p.textContent('.kf-dlg .receipt'), /Paga ao local\s*R\$\s10,00/);
+  assert.match(await p.textContent('.kf-dlg .receipt'), /Paga à casa\s*R\$\s10,00/);
   await p.click('.kf-dlg [data-kf-fechar]'); await p.locator('.kf-ov').waitFor({ state: 'detached' });
   await p.click(`${CAN} [data-can-conta]`);
   assert.equal(await p.evaluate(ana => ana in draft.custom, ana), false);
