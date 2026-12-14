@@ -446,10 +446,10 @@ button.lin{border-radius:0}
 .ab-cupom .fp-carimbo{top:auto;bottom:12px;right:8px;left:auto;font-size:12px;padding:3px 6px;animation-delay:.9s}
 .ab-qr{width:72px;height:72px;align-self:center;margin-top:6px;display:block;border-radius:5px;box-shadow:0 0 0 1px var(--paper-line)}
 .ab-pix{font-size:10.5px;text-align:center;color:var(--paper-muted)}
-.ab-tampas{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;max-width:300px}
+.ab-tampas{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:14px 12px;max-width:300px}
 .ab-tampa{width:88px;height:88px;animation:pousar .7s calc(.1s + var(--i) * .12s) var(--mola) both}
-.ab-tampa:nth-child(odd){translate:0 -14px}
 .ab-tampa .tampa-svg{width:100%;height:100%}
+@media (max-width:359px){.ab-tampa{width:72px;height:72px}.ab-tampa-mais{width:62px;height:62px;font-size:19px}}
 .ab-tampa-mais{display:grid;place-items:center;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 2px var(--line-2);color:var(--ink);font-weight:600;font-size:22px;width:76px;height:76px;margin:6px}
 
 /* ---------- 12. miudezas ---------- */

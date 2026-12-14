@@ -3,6 +3,10 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.14.17 · 2026-12-14
+
+- Apresentação, última tela: as tampinhas não se sobrepõem mais (pedido do Bruno). Saiu o deslocamento de 14 px para cima das tampinhas ímpares, que fazia as da segunda fileira entrarem na primeira, e o espaço entre elas passou de 6 para 12 px (14 px entre as fileiras); abaixo de 360 px, as tampinhas têm 72 px, para caberem três por fileira.
+
 ## 1.14.16 · 2026-12-14
 
 - Apresentação, última tela: "Você já chega com N tampinhas" passa a "Você já tem N tampinhas" (pedido do Bruno: a frase antiga dava a entender que a pessoa estava começando agora, também ao rever a apresentação).
