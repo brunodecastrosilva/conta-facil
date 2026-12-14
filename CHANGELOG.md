@@ -3,6 +3,10 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.14.16 · 2026-12-14
+
+- Apresentação, última tela: "Você já chega com N tampinhas" passa a "Você já tem N tampinhas" (pedido do Bruno: a frase antiga dava a entender que a pessoa estava começando agora, também ao rever a apresentação).
+
 ## 1.14.15 · 2026-12-14
 
 - **Apresentação, última tela** (print do Bruno: "Como assim?"): o título contava as tampinhas ganhas ("Você já chega com 6 tampinhas"), mas o desenho era sempre o mesmo, de 5 tampinhas de enfeite. Agora o desenho mostra as tampinhas que a pessoa ganhou: até 6; com mais de 6, cinco delas e um "+N". Quem é novo (sem comandas nem cadastros) continua vendo "Junte tampinhas pelo caminho", sem número.

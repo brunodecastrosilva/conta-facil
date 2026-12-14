@@ -177,7 +177,7 @@ function aberturaAbrir({ rever = false } = {}) {
         <div class="papel ab-cupom c2"><span class="mono">Ana</span><span class="fp-linha"></span><span class="mono ab-l"><span>Total</span><span>77,09</span></span>${QR_FIGURA}<span class="mono ab-pix">Pix copia e cola</span></div></div>`,
       titulo: 'Um cupom para cada pessoa', texto: 'Feche a comanda e mande o cupom de cada um, com o Pix copia e cola e o QR code. Marque quem já pagou.' },
     { arte: `<div class="ab-tampas" aria-hidden="true">${vistas.map((t, k) => `<span class="ab-tampa" style="--i:${k}">${tampaSVG(t)}</span>`).join('')}${mais}</div>`,
-      titulo: comTampas ? `Você já chega com ${plural(minhas.length, 'tampinha', 'tampinhas')}` : 'Junte tampinhas pelo caminho',
+      titulo: comTampas ? `Você já tem ${plural(minhas.length, 'tampinha', 'tampinhas')}` : 'Junte tampinhas pelo caminho',
       texto: 'Usar o app rende tampinhas e níveis. É só uma brincadeira, e dá para desligar nos Ajustes.',
       extra: catalog.me ? '' : `<div class="field ab-nome"><label for="ab-eu">Como chamam você na mesa?</label><input id="ab-eu" class="kf-entrada" type="text" autocapitalize="words" autocomplete="off" maxlength="40" placeholder="Seu nome ou apelido"></div>` },
   ];
