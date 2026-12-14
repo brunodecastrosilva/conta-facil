@@ -3,6 +3,10 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.14.15 · 2026-12-14
+
+- **Apresentação, última tela** (print do Bruno: "Como assim?"): o título contava as tampinhas ganhas ("Você já chega com 6 tampinhas"), mas o desenho era sempre o mesmo, de 5 tampinhas de enfeite. Agora o desenho mostra as tampinhas que a pessoa ganhou: até 6; com mais de 6, cinco delas e um "+N". Quem é novo (sem comandas nem cadastros) continua vendo "Junte tampinhas pelo caminho", sem número.
+
 ## 1.14.14 · 2026-12-08
 
 Kit Fácil 0.9.5: junta os três "0.9.4" publicados no mesmo dia (Conta Fácil 1.14.13, Elétrica Fácil 5.17.0 e Guitarra Fácil 0.13.0) e fica igual nos quatro apps. Para quem usa, o que muda além do que já veio na versão anterior:

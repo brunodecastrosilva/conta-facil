@@ -160,6 +160,12 @@ function aberturaAbrir({ rever = false } = {}) {
       ${DEMO.gente.map(g => { const on = marcados.has(g), v = on ? parte[k++] : 0; return `<button type="button" class="ab-demo-p mono ${on ? 'on' : ''}" data-ab-p="${g}" aria-pressed="${on}"><span class="ab-box" aria-hidden="true">${on ? I.check : ''}</span><span>${g}</span><span class="ab-v">${on ? BRL(v).replace('R$', '').trim() : 'não dividiu'}</span></button>`; }).join('')}
       <p class="mono ab-demo-r" role="status">${n ? (n === DEMO.gente.length ? 'Entre todos' : n === 1 ? 'Só uma pessoa paga' : `Entre ${n}`) + ` · ${BRL(Math.round(DEMO.preco / n))} cada` : 'Marque quem dividiu'}</p></div>`; };
   const s = jogoEstado();
+  // 1.14.15: quem já tem tampinhas vê as que ganhou (o título diz quantas); até 6 no desenho, e "+N" no lugar da 6ª
+  // quando passa disso. Antes o desenho era sempre o mesmo, de 5, e o título dizia 6.
+  const minhas = s.ganhas.map(id => TAMPINHAS.find(t => t.id === id)).filter(Boolean), comTampas = veterano && minhas.length > 0;
+  const vistas = !comTampas ? ['primeira', 'pix', 'mesa-cheia', 'sorteio', 'explorador'].map(id => TAMPINHAS.find(t => t.id === id))
+    : minhas.length > 6 ? minhas.slice(0, 5) : minhas;
+  const mais = comTampas && minhas.length > 6 ? `<span class="ab-tampa ab-tampa-mais mono" style="--i:5">+${minhas.length - 5}</span>` : '';
   const telas = [
     { arte: `<div class="imp ab-imp"><div class="imp-boca"></div><div class="imp-saida"><div class="papel imp-papel sai"><span class="mono fp-marca">CONTA FÁCIL</span><span class="mono fp-local">Cantina da Praça</span><span class="fp-linha"></span>
         <span class="mono ab-l"><span>Ana</span><span>77,09</span></span><span class="mono ab-l"><span>Bruno</span><span>64,18</span></span><span class="mono ab-l"><span>Carla</span><span>99,67</span></span><span class="mono fp-tot"><span>TOTAL</span><span>R$ 240,94</span></span></div></div></div>`,
@@ -170,8 +176,8 @@ function aberturaAbrir({ rever = false } = {}) {
         <div class="papel ab-cupom c3"><span class="mono">Bruno</span><span class="fp-linha"></span><span class="mono ab-l"><span>Total</span><span>64,18</span></span><span class="fp-carimbo">PAGO</span></div>
         <div class="papel ab-cupom c2"><span class="mono">Ana</span><span class="fp-linha"></span><span class="mono ab-l"><span>Total</span><span>77,09</span></span>${QR_FIGURA}<span class="mono ab-pix">Pix copia e cola</span></div></div>`,
       titulo: 'Um cupom para cada pessoa', texto: 'Feche a comanda e mande o cupom de cada um, com o Pix copia e cola e o QR code. Marque quem já pagou.' },
-    { arte: `<div class="ab-tampas">${['primeira', 'pix', 'mesa-cheia', 'sorteio', 'explorador'].map((id, k) => `<span class="ab-tampa" style="--i:${k}">${tampaSVG(TAMPINHAS.find(t => t.id === id))}</span>`).join('')}</div>`,
-      titulo: veterano ? `Você já chega com ${plural(s.ganhas.length, 'tampinha', 'tampinhas')}` : 'Junte tampinhas pelo caminho',
+    { arte: `<div class="ab-tampas" aria-hidden="true">${vistas.map((t, k) => `<span class="ab-tampa" style="--i:${k}">${tampaSVG(t)}</span>`).join('')}${mais}</div>`,
+      titulo: comTampas ? `Você já chega com ${plural(minhas.length, 'tampinha', 'tampinhas')}` : 'Junte tampinhas pelo caminho',
       texto: 'Usar o app rende tampinhas e níveis. É só uma brincadeira, e dá para desligar nos Ajustes.',
       extra: catalog.me ? '' : `<div class="field ab-nome"><label for="ab-eu">Como chamam você na mesa?</label><input id="ab-eu" class="kf-entrada" type="text" autocapitalize="words" autocomplete="off" maxlength="40" placeholder="Seu nome ou apelido"></div>` },
   ];
