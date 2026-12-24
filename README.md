@@ -87,7 +87,7 @@ O modo sem internet (service worker) só funciona em `https`, ou seja, no endere
 
 | Serviço | Para quê | Custo | O que configurar |
 |---|---|---|---|
-| Firebase (projeto `conta-facil-2c1f9`) | avaliações e relatos de problema (Firestore) | plano gratuito | regra inteira de [`firestore.rules`](firestore.rules) publicada; a de `comum/` só tem as avaliações, e publicá-la sozinha fecharia as outras coleções |
+| Firebase (projeto `conta-facil-2c1f9`) | avaliações e relatos de problema (Firestore) | plano gratuito | regra inteira de [`firestore.rules`](firestore.rules) publicada; a de `comum/` só tem as avaliações, e publicá-la sozinha fecharia a coleção `estudo` |
 | GitHub (gist) | sincronização entre aparelhos | gratuito | nada no projeto; cada pessoa usa a própria conta |
 | cdnjs, gstatic | QR code, PDF e a biblioteca do Firebase usada pelas avaliações (App Check); as fontes ficam no próprio app (`fonts/`, licença OFL) | gratuito | nada |
 
