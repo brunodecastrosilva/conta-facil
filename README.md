@@ -4,7 +4,7 @@ Divida a conta da mesa sem calculadora: cada um paga o que consumiu, com serviç
 
 App web em <https://brunodecastrosilva.github.io/conta-facil/>. A versão é a do `package.json` (e a do topo do [CHANGELOG](CHANGELOG.md)).
 
-Faz parte do **Projeto Fácil** (Conta Fácil, Elétrica Fácil, Estudo Fácil e Guitarra Fácil). Desde 14/11/2026,
+Faz parte do **Projeto Fácil** (Conta Fácil, Estudo Fácil e Guitarra Fácil). Desde 14/11/2026,
 **o Conta Fácil é a referência do Projeto Fácil** para a moldura, os componentes e o comportamento dos controles; o
 fluxo e o desenho das telas são dele, feitos para a comanda de bar ([Código do Projeto Fácil](comum/CODIGO.md), Art. 22; Anexo IX, Art. 93).
 
@@ -78,7 +78,8 @@ O modo sem internet (service worker) só funciona em `https`, ou seja, no endere
 | `telas.js` | Início, Histórico, Cadastros e Mais |
 | `jogo.js` | níveis, tampinhas e presente em 3D, festa de fechamento e o sorteio |
 | `casca.js` | navegação, Ajustes, abertura (onboarding), guia e arranque |
-| `comum/` | **Kit Fácil**: sincronização, avaliação, apoio, cópia de segurança, Ajustes, janelas e avisos. Igual nos quatro apps: não edite só aqui |
+| `comum/` | **Kit Fácil**: sincronização, avaliação, apoio, cópia de segurança, Ajustes, janelas e avisos. Igual nos três apps: não edite só aqui |
+| `firestore.rules` | cópia oficial da regra inteira do Firestore, uma só para todos os apps que usam o projeto do Firebase; mudar aqui não publica |
 | `sw.js`, `manifest.webmanifest`, `icons/` | instalação e uso sem internet |
 | `tests/` | testes do app |
 
@@ -86,7 +87,7 @@ O modo sem internet (service worker) só funciona em `https`, ou seja, no endere
 
 | Serviço | Para quê | Custo | O que configurar |
 |---|---|---|---|
-| Firebase (projeto `conta-facil-2c1f9`) | avaliações e relatos de problema (Firestore) | plano gratuito | regra de [`comum/regras-firestore-feedback.txt`](comum/regras-firestore-feedback.txt) publicada |
+| Firebase (projeto `conta-facil-2c1f9`) | avaliações e relatos de problema (Firestore) | plano gratuito | regra inteira de [`firestore.rules`](firestore.rules) publicada; a de `comum/` só tem as avaliações, e publicá-la sozinha fecharia as outras coleções |
 | GitHub (gist) | sincronização entre aparelhos | gratuito | nada no projeto; cada pessoa usa a própria conta |
 | cdnjs, gstatic | QR code, PDF e a biblioteca do Firebase usada pelas avaliações (App Check); as fontes ficam no próprio app (`fonts/`, licença OFL) | gratuito | nada |
 

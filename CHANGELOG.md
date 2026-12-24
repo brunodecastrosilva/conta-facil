@@ -3,6 +3,12 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.14.18 · 2026-12-24
+
+- **Sobre o aplicativo:** o Elétrica Fácil saiu do Projeto Fácil e não aparece mais em "Outros apps da família".
+- **Sincronização:** nada muda. Quem já sincroniza o Elétrica Fácil neste aparelho continua podendo usar a mesma chave aqui.
+- Kit Fácil 0.9.6 e Código 0.15.3, iguais nos três apps.
+
 ## 1.14.17 · 2026-12-14
 
 - Apresentação, última tela: as tampinhas não se sobrepõem mais (pedido do Bruno). Saiu o deslocamento de 14 px para cima das tampinhas ímpares, que fazia as da segunda fileira entrarem na primeira, e o espaço entre elas passou de 6 para 12 px (14 px entre as fileiras); abaixo de 360 px, as tampinhas têm 72 px, para caberem três por fileira.

@@ -1,6 +1,6 @@
 /* Conta Fácil · motor do app: modelo, contas, Pix, cupons, sincronização e a tela da comanda.
    As outras telas ficam em telas.js; níveis e tampinhas, em jogo.js; moldura, abertura e guia, em casca.js. */
-const VERSAO = '1.14.17';
+const VERSAO = '1.14.18';
 const APP_URL = location.origin + location.pathname;
 
 /* ---------- utilidades ---------- */
@@ -444,6 +444,7 @@ function aplicarSync(R) {
 /* O Kit Fácil cuida do que é comum e não aparece no desenho: sincronização, avaliação, apoio, cópia de segurança,
    Ajustes, janelas e avisos. A abertura (onboarding) e o guia são os do próprio app (abertura em casca.js). */
 const NOVIDADES = [
+  { versao: '1.14.18', itens: ['Em Sobre o aplicativo, a lista de outros apps da família está atualizada.'] },
   { versao: '1.14.17', itens: ['Na apresentação, as tampinhas ficam lado a lado, sem uma cobrir a outra'] },
   { versao: '1.14.16', itens: ['Na apresentação, quem já tem tampinhas vê as que ganhou e quantas são ("Você já tem 6 tampinhas")'] },
   { versao: '1.14.14', itens: ['As guias que não cabem na tela mostram, esmaecidas na borda, que dá para rolar. O resto do Kit dos quatro apps ficou igual.'] }, { versao: '1.14.13', itens: [
@@ -768,7 +769,7 @@ const attachSuggest = (input, getItems, onPick) => KitFacil.sugestoes(input, get
 const apontar = el => KitFacil.apontar(el);   // do Kit desde o 0.8.0
 
 /* ---------- toast & overlay ---------- */
-/* avisos e janelas são os do Kit Fácil (iguais nos três apps); mesmos nomes e parâmetros do Elétrica e do Estudo.
+/* avisos e janelas são os do Kit Fácil (iguais nos três apps).
    Os botões de ação ficam no pé da janela (foot). onClose roda quando a pessoa fecha (X, Esc, toque fora). */
 /* o foco volta para quem abriu a janela (Anexos, Art. 16, IX). O Kit devolve o foco ao botão que abriu, mas a comanda
    é redesenhada enquanto a janela está aberta e o botão de antes sai da página; sem isto o foco caía no começo da
