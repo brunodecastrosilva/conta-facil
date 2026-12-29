@@ -3,6 +3,11 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.14.19 · 2026-12-29
+
+- **Quem está na mesa: a tela não dança mais** (gravação do Bruno). No iPhone, tocar em Adicionar tirava o foco do campo: o teclado descia com a janela e subia de novo no nome seguinte. Agora o teclado fica aberto entre um nome e outro, também ao tocar num nome conhecido enquanto se digita.
+- **Sem a lista que empurrava a janela:** ao digitar, uma lista abria e recolhia com os mesmos nomes que já estavam nos botões logo abaixo. A lista saiu desta janela, e os botões passaram a filtrar conforme se digita, sem mudar a altura da janela.
+
 ## 1.14.18 · 2026-12-24
 
 - **Sobre o aplicativo:** o Elétrica Fácil saiu do Projeto Fácil e não aparece mais em "Outros apps da família".

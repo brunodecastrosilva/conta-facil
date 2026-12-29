@@ -1,6 +1,6 @@
 /* Conta Fácil · motor do app: modelo, contas, Pix, cupons, sincronização e a tela da comanda.
    As outras telas ficam em telas.js; níveis e tampinhas, em jogo.js; moldura, abertura e guia, em casca.js. */
-const VERSAO = '1.14.18';
+const VERSAO = '1.14.19';
 const APP_URL = location.origin + location.pathname;
 
 /* ---------- utilidades ---------- */
@@ -444,6 +444,7 @@ function aplicarSync(R) {
 /* O Kit Fácil cuida do que é comum e não aparece no desenho: sincronização, avaliação, apoio, cópia de segurança,
    Ajustes, janelas e avisos. A abertura (onboarding) e o guia são os do próprio app (abertura em casca.js). */
 const NOVIDADES = [
+  { versao: '1.14.19', itens: ['Em Quem está na mesa, a janela e o teclado ficam parados entre um nome e outro, e os nomes conhecidos filtram enquanto você digita'] },
   { versao: '1.14.18', itens: ['Em Sobre o aplicativo, a lista de outros apps da família está atualizada.'] },
   { versao: '1.14.17', itens: ['Na apresentação, as tampinhas ficam lado a lado, sem uma cobrir a outra'] },
   { versao: '1.14.16', itens: ['Na apresentação, quem já tem tampinhas vê as que ganhou e quantas são ("Você já tem 6 tampinhas")'] },
@@ -1599,26 +1600,46 @@ function pessoaNovaSheet() {
   const d = draft, Uu = usage();
   const naMesa = () => d.people.length ? `Na mesa: ${esc(d.people.map(p => p.name).join(', '))}` : 'Ninguém na mesa ainda.';
   // quem você já cadastrou entra com um toque, você primeiro e depois quem mais sai com você
-  const conhecidos = () => d.isExample ? '' : catalog.people.filter(p => !d.people.some(x => norm(x.name) === norm(p.name)))
+  // e os botões filtram enquanto se digita (1.14.19), no lugar da lista de sugestões, que repetia os mesmos nomes e
+  // empurrava a janela ao abrir e recolher
+  const busca = t => norm(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const conhecidos = (q = '') => d.isExample ? '' : catalog.people.filter(p => !d.people.some(x => norm(x.name) === norm(p.name)) && busca(p.name).includes(q))
     .sort((a, b) => (norm(b.name) === norm(catalog.me)) - (norm(a.name) === norm(catalog.me)) || (Uu.people[norm(b.name)] || 0) - (Uu.people[norm(a.name)] || 0) || (b.last || 0) - (a.last || 0))
     .slice(0, 8).map(p => `<button type="button" class="chip" data-pn-pessoa="${esc(p.name)}">${I.plus}${esc(p.name)}${norm(p.name) === norm(catalog.me) ? ' (você)' : ''}</button>`).join('');
   const turmas = !d.isExample && (catalog.groups || []).length ? `<div class="field field-sel"><label for="pn-turma">Pôr uma turma na mesa</label><select id="pn-turma"><option value="">Escolher turma</option>${[...catalog.groups].sort(ordemNome).map(g => { const falta = g.members.filter(n => !d.people.some(p => norm(p.name) === norm(n))).length; return `<option value="${esc(g.id)}" ${falta ? '' : 'disabled'}>${esc(g.name)} · ${falta ? plural(falta, 'pessoa', 'pessoas') + ' a pôr' : 'todos já na mesa'}</option>`; }).join('')}</select></div>` : '';
   openSheet({ title: 'Quem está na mesa?', body: `<form id="pn-form" style="display:flex;flex-direction:column;gap:12px" autocomplete="off">
       <div class="row kf-linha"><div class="field grow"><label for="pn-nome">Nome</label><input id="pn-nome" type="text" autocapitalize="words" autocomplete="off" enterkeyhint="next" placeholder="Nome ou apelido"></div><button class="btn" type="submit" id="pn-add">${I.plus}Adicionar</button></div>
-      <div class="chips" id="pn-conhecidos" role="group" aria-label="Pôr na mesa com um toque">${conhecidos()}</div>
+      <div class="chips" id="pn-conhecidos" style="align-content:flex-start" role="group" aria-label="Pôr na mesa com um toque">${conhecidos()}</div>
       ${turmas}<p class="hint" id="pn-mesa" role="status" style="margin:0">${naMesa()}</p></form>`,
     onMount: s => {
       const inp = $('#pn-nome', s);
-      const ligarConhecidos = () => { const box = $('#pn-conhecidos', s); box.innerHTML = conhecidos(); box.hidden = !box.innerHTML; $$('[data-pn-pessoa]', box).forEach(b => b.addEventListener('click', () => { if (addPessoa(b.dataset.pnPessoa)) depois(); })); };
-      const depois = () => { inp.value = ''; $('#pn-mesa', s).innerHTML = naMesa(); manterFoco($('#pn-conhecidos', s), ligarConhecidos); };
-      ligarConhecidos();
-      attachSuggest(inp, () => catalog.people.filter(p => !d.people.some(x => norm(x.name) === norm(p.name)))
-        .sort((a, b) => (Uu.people[norm(b.name)] || 0) - (Uu.people[norm(a.name)] || 0) || (b.last || 0) - (a.last || 0)).map(p => ({ label: p.name })), x => { if (addPessoa(x.label)) depois(); });
+      // a caixa dos nomes guarda a altura que tinha ao abrir: filtrar ou pôr alguém na mesa não muda a altura da janela
+      const box = $('#pn-conhecidos', s); let altura = 0;
+      const ligarConhecidos = () => {
+        box.innerHTML = conhecidos(busca(inp.value)); box.hidden = !box.innerHTML && !altura;
+        if (altura) { box.style.height = altura + 'px'; while (box.lastElementChild && box.scrollHeight > altura + 1) box.lastElementChild.remove(); }
+        $$('[data-pn-pessoa]', box).forEach(b => b.addEventListener('click', () => { if (addPessoa(b.dataset.pnPessoa)) depois(); }));
+      };
+      const depois = () => { inp.value = ''; $('#pn-mesa', s).innerHTML = naMesa(); manterFoco(box, ligarConhecidos); };
+      ligarConhecidos(); altura = Math.ceil(box.getBoundingClientRect().height);
+      inp.addEventListener('input', ligarConhecidos);
       $('#pn-form', s).addEventListener('submit', e => { e.preventDefault(); if (addPessoa(inp.value)) depois(); });
       // quem está digitando continua no campo (o foco não sai dele); quem não tocou no campo, como ao pôr uma turma, não ganha teclado.
       // depois do primeiro toque no campo o teclado fica aberto entre um nome e outro: Enter adiciona sem "enviar o formulário" (o que fecharia o teclado), e o botão Adicionar não tira o foco do campo
       inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && !e.defaultPrevented) { e.preventDefault(); if (addPessoa(inp.value)) depois(); } });
-      $('#pn-add', s).addEventListener('pointerdown', e => e.preventDefault());
+      // (nem os nomes de um toque). No iPhone só segurar o pointerdown não basta: o foco sai no fim do toque, o teclado desce e a
+      // janela vai junto. Por isso, com o campo em foco, o toque é tratado aqui e o Safari não chega a tirar o foco (1.14.19)
+      const form = $('#pn-form', s), botao = e => e.target.closest && e.target.closest('#pn-add, [data-pn-pessoa]');
+      const segurar = e => { if (botao(e) && document.activeElement === inp) e.preventDefault(); };
+      form.addEventListener('pointerdown', segurar); form.addEventListener('mousedown', segurar);
+      let toque = null;
+      form.addEventListener('touchstart', e => { const t = e.touches[0]; toque = e.touches.length === 1 && botao(e) ? { b: botao(e), x: t.clientX, y: t.clientY } : null; }, { passive: true });
+      form.addEventListener('touchcancel', () => { toque = null; });
+      form.addEventListener('touchend', e => {
+        const i = toque, t = e.changedTouches[0]; toque = null;
+        if (!i || document.activeElement !== inp || Math.hypot(t.clientX - i.x, t.clientY - i.y) > 10) return;
+        e.preventDefault(); i.b.click();
+      }, { passive: false });
       $('#pn-turma', s)?.addEventListener('change', e => {
         const g = (catalog.groups || []).find(x => x.id === e.target.value); if (!g) return;
         const novos = g.members.filter(n => !d.people.some(p => norm(p.name) === norm(n)));

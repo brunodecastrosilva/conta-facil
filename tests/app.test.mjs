@@ -569,18 +569,13 @@ test('1.7.0: tudo o que abre e fecha dura 600 ms, na mesma curva; nenhuma janela
     assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('#kf-saidas .kf-ov'), '::before').animationDuration), '0.6s');
     await p.waitForFunction(() => !document.querySelector('#kf-saidas > *, #kf-saidas > .kf-ov'));
   }
-  // Quem está na mesa: sem "Pronto"; o botão Adicionar fica alinhado ao campo, com a lista de sugestões abaixo da linha
+  // Quem está na mesa: sem "Pronto"; o botão Adicionar fica alinhado ao campo
   await p.evaluate(() => { catalog.people = [{ id: 'x1', name: 'Rosana' }, { id: 'x2', name: 'Mateus' }]; });
   await p.click('#add-pessoa'); await assentar(p);
   assert.equal(await p.locator('.kf-dlg > .kf-dlg-pe').count(), 0, 'sem botão Pronto: o X fecha');
   await p.click('#pn-nome');
-  // no celular a lista espera o teclado assentar; aqui o teclado não vem, e ela abre logo depois
-  await p.waitForFunction(() => !document.querySelector('.kf-sg-lista').hidden);
-  const lista = await p.evaluate(() => document.querySelector('.kf-sg-lista').getAnimations().map(x => x.effect.getTiming().duration));
-  assert.deepEqual(lista, [600], 'a lista de sugestões abre em 600 ms');
-  await p.waitForFunction(() => !document.querySelector('.kf-sg-lista').getAnimations().length);
-  const al = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), i = r('#pn-nome'), b = r('#pn-add'), l = r('.kf-sg-lista'); return { topo: Math.abs(i.top - b.top), base: Math.abs(i.bottom - b.bottom), listaAbaixo: l.top >= i.bottom && l.top >= b.bottom, larg: Math.round(l.width) > Math.round(i.width) }; });
-  assert.ok(al.topo <= 1 && al.base <= 1 && al.listaAbaixo && al.larg, `Adicionar alinhado ao campo, lista abaixo da linha (${JSON.stringify(al)})`);
+  const al = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), i = r('#pn-nome'), b = r('#pn-add'); return { topo: Math.abs(i.top - b.top), base: Math.abs(i.bottom - b.bottom) }; });
+  assert.ok(al.topo <= 1 && al.base <= 1, `Adicionar alinhado ao campo (${JSON.stringify(al)})`);
   await p.keyboard.type('Ana'); await p.keyboard.press('Enter'); await p.keyboard.type('Bruno'); await p.keyboard.press('Enter');
   await p.click('.kf-dlg [data-kf-fechar]'); await p.waitForFunction(() => !document.querySelector('.kf-dlg'));
   // linha que abre e recolhe, troca de tela e aviso: o mesmo relógio
@@ -892,6 +887,33 @@ test('1.8.3: puxar a janela pelo cabeçalho: acompanha o dedo, volta se soltar a
   await p.waitForTimeout(100); await p.evaluate(() => produtoSheet()); await p.locator('.kf-dlg').waitFor(); await assentar(p);
   y = await puxar(70, 4, 12); await soltar(y); await p.waitForTimeout(100);
   assert.equal(await p.evaluate(() => document.querySelectorAll('.kf-ov').length - document.querySelectorAll('#kf-saidas .kf-ov').length), 0, 'puxão rápido fecha');
+  semErros(a); await a.fechar();
+});
+
+test('1.14.19: pôr várias pessoas na mesa não tira o foco do campo nem mexe na janela, e os nomes conhecidos filtram ao digitar', async () => {
+  const a = await aparelho(amb, { toque: true });
+  const p = a.page;
+  await p.evaluate(() => { catalog.people = ['Hugo', 'Rebeca', 'Bárbara', 'Fernanda', 'Bernardo'].map((name, i) => ({ id: 'x' + i, name })); });
+  await p.fill('#ini-local', 'Cantina do Teste'); await p.click('#ini-form button[type=submit]');
+  await p.tap('#add-pessoa'); await assentar(p);
+  await p.tap('#pn-nome'); await teclado(p, true); await p.waitForTimeout(800);
+  // o Chromium não tira o foco como o iPhone: confere que o fim do toque é segurado, que é o que mantém o teclado lá
+  await p.evaluate(() => {
+    window.__saiu = 0; window.__fim = []; window.__topos = new Set(); window.__on = true;
+    document.querySelector('#pn-nome').addEventListener('blur', () => __saiu++);
+    document.addEventListener('touchend', e => __fim.push(e.defaultPrevented));
+    const f = () => { __topos.add(Math.round(document.querySelector('.kf-dlg').getBoundingClientRect().top)); if (__on) requestAnimationFrame(f); }; f();
+  });
+  const nomes = () => p.evaluate(() => [...document.querySelectorAll('[data-pn-pessoa]')].map(x => x.dataset.pnPessoa));
+  for (const n of ['Rosana', 'Mateus']) { await p.keyboard.type(n, { delay: 30 }); await p.tap('#pn-add'); await p.waitForTimeout(150); }
+  await p.keyboard.type('bar'); assert.deepEqual(await nomes(), ['Bárbara'], 'filtra sem ligar para acento');
+  assert.ok(await p.evaluate(() => document.querySelector('[data-pn-pessoa]').getBoundingClientRect().height) <= 48, 'o botão não estica na altura guardada');
+  await p.tap('[data-pn-pessoa]'); await p.waitForTimeout(700);
+  assert.deepEqual((await nomes()).sort(), ['Bernardo', 'Fernanda', 'Hugo', 'Rebeca']);
+  const r = await p.evaluate(() => { __on = false; return { saiu: __saiu, fim: __fim, topos: [...__topos], foco: document.activeElement.id, mesa: draft.people.map(x => x.name) }; });
+  assert.deepEqual(r.mesa, ['Rosana', 'Mateus', 'Bárbara'], 'cada toque põe uma pessoa só');
+  assert.deepEqual([r.saiu, r.foco, r.fim], [0, 'pn-nome', [true, true, true]], 'o campo não perde o foco');
+  assert.equal(r.topos.length, 1, `a janela não sai do lugar (${r.topos})`);
   semErros(a); await a.fechar();
 });
 
